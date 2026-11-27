@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Semitic Cognates Dictionary</title>
 <meta name="description" content="This dictionary groups historically cognate roots in Arabic, Hebrew, and Classical Syriac, each followed by its principal derivatives. It also includes a small number of borrowings that have become naturalized in these languages; their commentaries identify them as borrowings.">
+<link rel="canonical" href="https://semiticcognates.org/">
+<link rel="sitemap" type="application/xml" href="sitemap.xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <style id="sd-css">
 :root {
@@ -702,10 +704,14 @@ textarea#text:focus { border-color: var(--ink-2); }
   }
 
   // ---- Search index & scoring ----------------------------------------------
+  var HOMONYM_RE = /(^|\s)([IVX]{1,4})(?=\s|$)/g;
+  var ROMAN = { i: 1, ii: 1, iii: 1, iv: 1, v: 1, vi: 1, vii: 1, viii: 1, ix: 1, x: 1 };
   function buildIndex(id, p) {
-    var r = [], rk = [], g = [], t = [], d = [];
+    var r = [], rk = [], g = [], t = [], d = [], hn = [];
     function addRoot(x) {
-      var k = rootKey(x);
+      // homonym numerals ("חרם II") are indexed separately, so the bare root matches exactly
+      String(x).replace(HOMONYM_RE, function (m, sp, n) { if (hn.indexOf(n.toLowerCase()) < 0) hn.push(n.toLowerCase()); return m; });
+      var k = rootKey(String(x).replace(HOMONYM_RE, ' '));
       if (k && r.indexOf(k) < 0) { r.push(k); var s = skeleton(k); if (s) rk.push(s); }
     }
     p.summary.forEach(function (s) {
@@ -723,7 +729,7 @@ textarea#text:focus { border-color: var(--ink-2); }
       });
       sec.notes.forEach(function (n) { g = g.concat(tokens(n)); });
     });
-    return { id: id, r: r, rk: rk, g: g, t: t, d: d, c: tokens(p.commentary || '') };
+    return { id: id, r: r, rk: rk, g: g, t: t, d: d, c: tokens(p.commentary || ''), hn: hn };
   }
 
   function scoreList(list, term, exact, prefix, contains) {
@@ -740,6 +746,11 @@ textarea#text:focus { border-color: var(--ink-2); }
   /** Search an array of index items. Returns [{id, score, ref}] best first. */
   function search(query, items) {
     var terms = tokens(query);
+    // a Roman numeral typed beside a Semitic root ("חרם II") selects the homonym instead of being searched as a word
+    var homonyms = [];
+    if (terms.some(function (x) { return firstStrong(x) !== 'lat' && !/^[0-9]+$/.test(x); })) {
+      terms = terms.filter(function (x) { if (ROMAN[x]) { homonyms.push(x); return false; } return true; });
+    }
     var content = terms.filter(function (x) { return !STOP[x]; });
     if (content.length) terms = content;
     if (!terms.length) return [];
@@ -777,6 +788,7 @@ textarea#text:focus { border-color: var(--ink-2); }
       }
       var ref = null, rb = 0;
       for (var rr in refScore) if (refScore[rr] > rb) { rb = refScore[rr]; ref = rr; }
+      if (homonyms.length && it.hn && homonyms.some(function (h) { return it.hn.indexOf(h) >= 0; })) total += 50;
       out.push({ id: it.id, score: total, ref: ref });
     });
     out.sort(function (a, b) { return b.score - a.score || (a.id < b.id ? -1 : 1); });
@@ -947,27 +959,16 @@ textarea#text:focus { border-color: var(--ink-2); }
   'use strict';
 
   /* ======================================================================
-   * Comparative Dictionary of Semitic Cognates — hosted edition (v2)
-   * One page: the public dictionary for everyone, the editor for the owner.
+   * Comparative Dictionary of Semitic Cognates — public edition (reader functions only;
+   * generated from the hosted edition, whose owner/editor code is removed)
    *   Database (owner only):  entries/<id>, history/<id>, private/state
    *   Database (readable by signed-in readers): public/<id>, site/settings
    *   Embedded in the page:   the published snapshot, for every reader
    * ====================================================================== */
 
-  var HEAD = "<title>Semitic Cognates Dictionary</title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=Frank+Ruhl+Libre:wght@400..700&family=Noto+Sans+Syriac:wght@400..700&display=swap\">\n";
-  var SKELETON = '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>';
-  var APP_VERSION = '2.0.0';
-  var BACKUP_FORMAT = 'semitic-cognate-dictionary-backup';
-  var STATUSES = ['draft', 'ready', 'published'];
-  var MAX_TEXT = 60000;
-  var HISTORY_SPLIT = 180000;
-  var SE = '</scr' + 'ipt>';
 
   var $ = function (id) { return document.getElementById(id); };
   function readJson(id) { try { return JSON.parse($(id).textContent); } catch (e) { return null; } }
-  function nowIso() { return new Date().toISOString(); }
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function safeJson(x) { return JSON.stringify(x).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); }
   /** JSON with keys sorted, so equal content compares equal whatever order the database returns fields in. */
   function canon(x) {
     if (Array.isArray(x)) return '[' + x.map(canon).join(',') + ']';
@@ -975,8 +976,6 @@ textarea#text:focus { border-color: var(--ink-2); }
     return JSON.stringify(x);
   }
   function hash(s) { var h = 2166136261 >>> 0; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + ':' + s.length; }
-  function ss(k, v) { try { if (v === undefined) { var r = sessionStorage.getItem(k); sessionStorage.removeItem(k); return r ? JSON.parse(r) : null; } sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-  function ls(k, v) { try { if (v === undefined) { var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   var DEFAULT_META = {
     title: 'A Comparative Dictionary of Semitic Cognates',
@@ -1007,14 +1006,6 @@ textarea#text:focus { border-color: var(--ink-2); }
     snap.sig = hash(canon({ m: snap.meta, e: snap.entries }));
     return snap;
   }
-  /** The complete page, rebuilt from its own source and the given snapshot. */
-  function buildPage(snap) {
-    var css = $('sd-css').textContent, shared = $('sd-shared').textContent, app = $('sd-app').textContent;
-    return SKELETON + HEAD + '<style id="sd-css">' + css + '</style>\n<div id="sd-root"></div>\n' +
-      '<script type="application/json" id="sd-data">' + safeJson(snap) + SE + '\n' +
-      '<script id="sd-shared">' + shared + SE + '\n<script id="sd-app">' + app + SE + '\n</body></html>';
-  }
-
   var SNAP = readJson('sd-data') || makeSnapshot(DEFAULT_META, []);
 
   /* ======================================================================
@@ -1161,748 +1152,20 @@ textarea#text:focus { border-color: var(--ink-2); }
     });
   }
 
-  /** Signed-in readers: follow published entries live from the database. */
-  var liveState = { entries: null, meta: null };
-  function applyLive() {
-    if (!liveState.entries || !liveState.meta) return;
-    var snap = makeSnapshot(liveState.meta, liveState.entries);
-    if (snap.sig === makeSnapshot(pub.meta, pub.entries).sig) return;
-    pub.meta = snap.meta; pub.entries = snap.entries; reindex(); renderPublic();
-    if (isOwner) refreshPublicStatus();
-  }
-  function followLive() {
-    try {
-      db.collection('public').onSnapshot(function (s) {
-        liveState.entries = s.docs.map(function (d) { var x = copy(d.data() || {}); return { id: x.id, up: x.up, p: x.p }; }).filter(function (x) { return x.id && x.p; });
-        pub.live = true; applyLive();
-      }, function () { /* keep the embedded snapshot */ });
-      db.doc('site/settings').onSnapshot(function (d) {
-        liveState.meta = d.exists ? cleanMeta(copy(d.data())) : cleanMeta(SNAP.meta); applyLive();
-      }, function () { /* keep the embedded snapshot */ });
-    } catch (e) { /* keep the embedded snapshot */ }
-  }
-
-  /* ======================================================================
-   * CAPABILITIES
-   * ====================================================================== */
-  var db = null, artifactNS = null, downloads = null, isOwner = false, mode = 'public';
-
-  async function initCaps() {
-    if (!window.claude || typeof window.claude.use !== 'function') return;  // stand-alone copy
-    var user = null;
-    try { user = await window.claude.use('user'); } catch (e) { user = null; }
-    try { isOwner = user ? !!(await user.isOwner()) : false; } catch (e) { isOwner = false; }
-    try { db = await window.claude.use('db'); } catch (e) { db = null; }
-    if (db) followLive();
-    if (!isOwner) return;
-    try { artifactNS = await window.claude.use('artifact'); } catch (e) { artifactNS = null; }
-    try { downloads = await window.claude.use('downloads'); } catch (e) { downloads = null; }
-    if (!db) { showOwnerProblem('The dictionary database is not available in this view. Reload the page; if this persists, open it from claude.ai.'); return; }
-    startEditor();
-  }
-
-  /* ======================================================================
-   * STORAGE LAYER (owner)
-   * ====================================================================== */
-  async function withRetry(fn) {
-    for (var attempt = 0; ; attempt++) {
-      try { return await fn(); }
-      catch (e) {
-        var code = e && e.code;
-        if ((code === 'unavailable' && attempt < 2) || (code === 'resource_exhausted' && attempt < 5)) { await sleep(code === 'unavailable' ? 400 + Math.random() * 600 : 1500 * (attempt + 1)); continue; }
-        throw friendly(e);
-      }
-    }
-  }
-  function friendly(e) {
-    var code = e && e.code, msg = (e && e.message) || String(e);
-    if (code === 'quota_exceeded') return new Error('The dictionary database is full (' + msg + '). Download a backup now, then tell Claude so storage can be reorganised.');
-    if (code === 'invalid_argument') return new Error('The database refused this change: ' + msg);
-    if (code === 'revoked') return new Error('Access to the database ended in this view. Reload the page.');
-    return e instanceof Error ? e : new Error(msg);
-  }
-  async function loadAll(col) {
-    var out = [], last = '';
-    for (;;) {
-      var snap = await withRetry(function () { return db.collection(col).where('id', '>', last).orderBy('id').limit(500).get(); });
-      snap.docs.forEach(function (d) { var x = d.data(); if (x) out.push(copy(x)); });
-      if (snap.size < 500) break;
-      last = out[out.length - 1].id;
-    }
-    return out;
-  }
-  /** Run async tasks with limited parallelism (writes to different records may overlap). */
-  async function pool(tasks, n, onEach) {
-    var next = 0;
-    async function worker() { while (next < tasks.length) { var t = tasks[next++]; await t(); if (onEach) onEach(); } }
-    var ws = []; for (var w = 0; w < Math.min(n, tasks.length); w++) ws.push(worker());
-    await Promise.all(ws);
-  }
-  /** Database records arrive frozen; work only on editable copies. */
-  function copy(x) { return JSON.parse(JSON.stringify(x)); }
-  async function getDoc(path) { var d = await withRetry(function () { return db.doc(path).get(); }); return d.exists ? copy(d.data()) : null; }
-  async function setDoc(path, data) { return withRetry(function () { return db.doc(path).set(data); }); }
-  async function delDoc(path) { return withRetry(function () { return db.doc(path).delete(); }); }
-
-  /** Append a revision to an entry's history (one record per entry, split when large). */
-  async function appendHistory(id, rev) {
-    var h = (await getDoc('history/' + id)) || { id: id, revs: [], archives: 0 };
-    var revs = (h.revs || []).slice(); revs.push(rev);
-    var archives = h.archives || 0;
-    while (JSON.stringify(revs).length > HISTORY_SPLIT && revs.length > 1) {
-      var cut = Math.max(1, Math.floor(revs.length / 2));
-      archives += 1;
-      await setDoc('history/' + id + '~' + archives, { id: id + '~' + archives, of: id, part: archives, revs: revs.slice(0, cut) });
-      revs = revs.slice(cut);
-    }
-    await setDoc('history/' + id, { id: id, revs: revs, archives: archives });
-  }
-  /** All revisions, oldest first, grouped by entry id. */
-  async function loadHistory() {
-    var docs = await loadAll('history'), by = {};
-    docs.forEach(function (d) {
-      var owner = d.of || d.id;
-      (by[owner] = by[owner] || []).push(d);
-    });
-    var out = {};
-    Object.keys(by).forEach(function (k) {
-      var parts = by[k].sort(function (a, b) { return (a.of ? a.part : 1e9) - (b.of ? b.part : 1e9); });
-      out[k] = [].concat.apply([], parts.map(function (p) { return p.revs || []; }));
-    });
-    return out;
-  }
-
-  /* ======================================================================
-   * EDITOR (owner)
-   * ====================================================================== */
-  var recs = {};          // id -> {id,status,text,created,updated,version}
-  var items = [];         // list items for the side list
-  var cur = null, savedText = '', busy = false, privateState = {};
-  var publicStatus = 'unknown';
-
-  function editorMarkup() {
-    return '<div class="app" id="ed-view" hidden>' +
-      '<div class="topbar"><h1>Dictionary editor <small id="ed-who"></small></h1>' +
-      '<span class="backup-note" id="backup-note"></span>' +
-      '<button class="btn" id="btn-new" type="button">+ New entry</button>' +
-      '<button class="btn" id="btn-export" type="button">Back up &amp; export</button>' +
-      '<button class="btn" id="btn-restore" type="button">Restore</button>' +
-      '<button class="btn" id="btn-settings" type="button">Site details</button></div>' +
-      '<div class="panes"><aside class="list-pane"><div class="list-tools">' +
-      '<input id="filter-q" type="search" dir="auto" placeholder="Search all entries" aria-label="Search all entries">' +
-      '<select id="filter-status" aria-label="Filter by status"><option value="">All statuses</option><option value="draft">Drafts</option><option value="ready">Ready for publication</option><option value="published">Published</option><option value="problem">Needs attention</option></select></div>' +
-      '<ul class="list" id="list"><li class="muted">Loading your entries…</li></ul><div class="list-foot" id="list-foot"></div></aside>' +
-      '<section class="edit-pane"><div class="edit-head"><h2 id="ed-title">New entry</h2><span id="ed-status"></span><span class="info" id="ed-info"></span><span class="dirty" id="ed-dirty"></span>' +
-      '<button class="btn link guide-toggle" id="btn-guide" type="button">Format guide</button></div>' +
-      '<div class="guide" id="guide">' +
-      '<p><b>Paste the whole entry.</b> Bold markers (<code>**</code>) and headings (<code>###</code>) are optional.</p>' +
-      '<p><b>Root summary</b> (top): <code>Arabic حبك — weave tightly</code>. With no cognate: <code>Syriac — no cognate established</code>; not yet checked: <code>Syriac — not yet researched</code>.</p>' +
-      '<p><b>Language section:</b> a line with just the root, e.g. <code>חבק</code> (or <code>### חבק</code>).</p>' +
-      '<p><b>Derivative:</b> <code>1. To hug; embrace — חִבֵּק / יְחַבֵּק</code>. Optional transliteration at the end in parentheses: <code>(ḥibbeq)</code>.</p>' +
-      '<p><b>Example:</b> <code>“A warm hug” — חִבּוּק חַם</code>. Any other line under a derivative is kept as a usage note.</p>' +
-      '<p><b>Optional, at the end:</b> <code>Commentary:</code> (public), <code>Sources:</code> (public, small print), <code>Private note:</code> (never public), <code>Certainty: probable</code> (established · probable · possible · uncertain · disputed).</p></div>' +
-      '<div class="banner" id="recover" hidden></div>' +
-      '<textarea id="text" spellcheck="false" aria-label="Entry text" placeholder="Paste a complete entry here, e.g.\n\nArabic حبك — weave tightly, bind/make firm\nHebrew חבק — embrace, clasp, encircle\nSyriac ܚܒܩ — embrace, encircle\n\nحبك\n1. To weave; devise; contrive — حَبَكَ / يَحْبِكُ"></textarea>' +
-      '<div class="report" id="report"></div>' +
-      '<div class="actions"><button class="btn primary" id="btn-save" type="button">Save</button><span class="sep"></span>' +
-      '<button class="btn" data-status="draft" type="button">Draft</button><button class="btn" data-status="ready" type="button">Ready</button><button class="btn" data-status="published" type="button">Publish</button>' +
-      '<span class="spacer"></span><button class="btn danger" id="btn-delete" type="button">Delete</button></div></section>' +
-      '<section class="pane preview-pane"><div class="preview-label"><span>Preview</span><span id="pv-note"></span></div>' +
-      '<div class="preview-card" id="preview"><p class="preview-empty">The formatted entry appears here as you paste or type.</p></div></section></div></div>';
-  }
-  function ownerBarMarkup() {
-    return '<div class="ownerbar" id="ownerbar" hidden><div class="ownerbar-in">' +
-      '<span class="ob-label">Owner view</span>' +
-      '<button type="button" class="ob-tab" data-mode="editor" id="ob-editor">Editor</button>' +
-      '<button type="button" class="ob-tab" data-mode="public" id="ob-public">Public dictionary</button>' +
-      '<span class="ob-status" id="ob-status"></span></div></div>';
-  }
-  function showOwnerProblem(msg) {
-    $('ownerbar').hidden = false;
-    $('ob-status').textContent = msg;
-  }
-
-  function setMode(m) {
-    mode = m;
-    document.documentElement.classList.toggle('sd-editor-root', m === 'editor');
-    $('ed-view').hidden = m !== 'editor';
-    $('pub-view').hidden = m !== 'public';
-    $('ob-editor').setAttribute('aria-pressed', String(m === 'editor'));
-    $('ob-public').setAttribute('aria-pressed', String(m === 'public'));
-    ls('sd-mode', m);
-    if (m === 'public') renderPublic();
-  }
-
-  function refreshPublicStatus() {
-    var el = $('ob-status'); if (!el) return;
-    var map = {
-      current: 'Public dictionary is up to date ✓',
-      updating: 'Updating the public dictionary…',
-      unknown: 'Checking the public dictionary…',
-      failed: 'The public page could not be updated. Signed-in readers already see your changes; click to retry for everyone.'
-    };
-    el.textContent = map[publicStatus] || '';
-    el.className = 'ob-status st-' + publicStatus;
-    el.onclick = publicStatus === 'failed' ? function () { updatePublic(true); } : null;
-  }
-
-  /* ---------- Toasts and modals ---------- */
-  var toastTimer;
-  function toast(html, isErr, ms) {
-    var t = $('toast');
-    t.innerHTML = html; t.className = 'toast' + (isErr ? ' err' : ''); t.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, ms || (isErr ? 10000 : 4000));
-  }
-  function modal(html) { $('modal').innerHTML = html; $('modal-back').hidden = false; var f = $('modal').querySelector('input:not([type=checkbox]),button.primary'); if (f) f.focus(); }
-  function closeModal() { $('modal-back').hidden = true; }
-  function confirmBox(title, text, okLabel, danger) {
-    return new Promise(function (resolve) {
-      modal('<h3>' + SD.esc(title) + '</h3><p>' + text + '</p><div class="row"><button class="btn" id="m-no" type="button">Cancel</button>' +
-            '<button class="btn ' + (danger ? 'danger' : 'primary') + '" id="m-yes" type="button">' + SD.esc(okLabel) + '</button></div>');
-      $('m-no').onclick = function () { closeModal(); resolve(false); };
-      $('m-yes').onclick = function () { closeModal(); resolve(true); };
-    });
-  }
-  function fmtTime(iso) { if (!iso) return ''; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); }
-  function pill(status) { return '<span class="pill ' + status + '">' + status + '</span>'; }
-
-  /* ---------- Safety copy of unsaved text (this browser only) ---------- */
-  function lsKey() { return 'sd-unsaved-' + (cur && cur.id ? cur.id : 'new'); }
-  function lsSet(v) { if (v === savedText) ls(lsKey(), null); else ls(lsKey(), { t: Date.now(), text: v }); }
-  function offerRecovery() {
-    var b = $('recover'), rec = ls(lsKey());
-    if (!rec || rec.text === savedText || !String(rec.text).trim()) { b.hidden = true; return; }
-    b.innerHTML = 'Unsaved text from ' + SD.esc(fmtTime(new Date(rec.t).toISOString())) + ' was found for this entry. <button class="btn" type="button" id="rc-yes">Restore it</button> <button class="btn link" type="button" id="rc-no">Discard</button>';
-    b.hidden = false;
-    $('rc-yes').onclick = function () { $('text').value = rec.text; b.hidden = true; onText(); };
-    $('rc-no').onclick = function () { ls(lsKey(), null); b.hidden = true; };
-  }
-
-  /* ---------- List ---------- */
-  function listItem(rec) {
-    var p = SD.parseEntry(rec.text);
-    return { id: rec.id, status: rec.status, updated: rec.updated, summary: SD.publicView(p).summary, idx: SD.buildIndex(rec.id, p),
-             problems: p.unparsed.length, warnings: p.warnings.length };
-  }
-  function rebuildItems() { items = Object.keys(recs).map(function (k) { return listItem(recs[k]); }); }
-  function itemRoots(it) {
-    return it.summary.map(function (s) {
-      return s.root ? '<bdi class="sc sc-' + s.lang + '" lang="' + s.lang + '" dir="rtl">' + SD.esc(s.root) + '</bdi>'
-                    : '<span class="none">' + (s.state === 'none' ? 'no ' : '? ') + SD.esc(SD.LANG[s.lang].name) + '</span>';
-    }).join('<span class="muted">·</span>') || '<span class="none">(no summary)</span>';
-  }
-  function renderList() {
-    var q = $('filter-q').value.trim(), st = $('filter-status').value, shown;
-    if (q) {
-      var res = SD.search(q, items.map(function (i) { return i.idx; })), order = {};
-      res.forEach(function (r, k) { order[r.id] = k; });
-      shown = items.filter(function (i) { return order[i.id] != null; }).sort(function (a, b) { return order[a.id] - order[b.id]; });
-    } else shown = items.slice().sort(function (a, b) { return a.updated < b.updated ? 1 : -1; });
-    if (st === 'problem') shown = shown.filter(function (i) { return i.problems || i.warnings; });
-    else if (st) shown = shown.filter(function (i) { return i.status === st; });
-    var h = '';
-    shown.slice(0, 500).forEach(function (it) {
-      h += '<li data-id="' + SD.esc(it.id) + '" class="' + (cur && cur.id === it.id ? 'sel' : '') + '"><div class="roots">' + itemRoots(it) + '</div><div class="meta">' + pill(it.status) +
-           (it.problems ? '<span class="pill problem">' + it.problems + ' unread</span>' : it.warnings ? '<span class="pill ready">' + it.warnings + ' flag' + (it.warnings > 1 ? 's' : '') + '</span>' : '') +
-           '<span>' + SD.esc(it.id) + '</span></div></li>';
-    });
-    $('list').innerHTML = h || '<li class="muted" style="cursor:default">' + (items.length ? 'No matching entries.' : 'No entries yet. Paste your first one.') + '</li>';
-    var c = { draft: 0, ready: 0, published: 0 };
-    items.forEach(function (i) { c[i.status] = (c[i.status] || 0) + 1; });
-    $('list-foot').textContent = items.length + ' entries · ' + c.published + ' published · ' + c.ready + ' ready · ' + c.draft + ' draft';
-    paintBackupNote();
-  }
-  function paintBackupNote() {
-    var el = $('backup-note'); if (!el) return;
-    var last = privateState.lastBackup;
-    if (!items.length) { el.textContent = ''; return; }
-    if (!last) { el.textContent = 'No backup downloaded yet'; el.className = 'backup-note due'; return; }
-    var days = Math.floor((Date.now() - new Date(last).getTime()) / 86400000);
-    el.textContent = 'Last backup: ' + (days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago');
-    el.className = 'backup-note' + (days >= 14 ? ' due' : '');
-  }
-
-  /* ---------- Editing ---------- */
-  function isDirty() { return $('text').value !== savedText; }
-  function updateHead() {
-    var has = !!(cur && cur.id), status = has ? cur.status : 'draft';
-    $('ed-title').textContent = has ? 'Entry ' + cur.id : 'New entry';
-    $('ed-status').innerHTML = pill(status);
-    $('ed-info').textContent = has && cur.updated ? 'saved ' + fmtTime(cur.updated) : '';
-    $('ed-dirty').textContent = isDirty() ? '● unsaved changes' : '';
-    document.querySelectorAll('[data-status]').forEach(function (b) {
-      var s = b.getAttribute('data-status');
-      b.classList.toggle('current', has && s === status);
-      b.textContent = s === 'published' ? (has && status === 'published' ? 'Published' : 'Publish') : s === 'ready' ? 'Ready' : 'Draft';
-      b.title = s === 'draft' ? 'Save as a private draft' + (status === 'published' ? ' (removes it from the public dictionary)' : '') : s === 'ready' ? 'Save and mark ready for publication (still private)' : 'Save and publish in the public dictionary';
-    });
-    $('btn-delete').disabled = !has || busy;
-    $('btn-save').textContent = has ? 'Save' : 'Save as draft';
-    document.querySelectorAll('#list li').forEach(function (li) { li.classList.toggle('sel', has && li.getAttribute('data-id') === cur.id); });
-  }
-  function renderReport(p) {
-    var nDer = 0, nEx = 0;
-    p.sections.forEach(function (s) { nDer += s.derivs.length; s.derivs.forEach(function (d) { nEx += d.examples.length; }); });
-    var h = '<div class="counts">Recognised: ' + p.summary.length + ' root summar' + (p.summary.length === 1 ? 'y' : 'ies') + ' · ' + p.sections.length + ' section' + (p.sections.length === 1 ? '' : 's') +
-      ' · ' + nDer + ' derivative' + (nDer === 1 ? '' : 's') + ' · ' + nEx + ' example' + (nEx === 1 ? '' : 's') + (p.commentary ? ' · commentary' : '') + (p.sources ? ' · sources' : '') +
-      (p.privateNotes ? ' · private note' : '') + (p.certainty ? ' · certainty: ' + SD.esc(p.certainty) : '') + '</div>';
-    if (p.unparsed.length) {
-      h += '<div class="box err"><b>' + p.unparsed.length + ' line' + (p.unparsed.length > 1 ? 's' : '') + ' not recognised — kept in your text, but not shown in the entry. Correct before publishing.</b><ul>';
-      p.unparsed.forEach(function (u) { h += '<li data-line="' + u.line + '">Line ' + u.line + ': <span class="src">' + SD.esc(u.text.trim()) + '</span> — ' + SD.esc(u.reason) + '</li>'; });
-      h += '</ul></div>';
-    }
-    if (p.warnings.length) {
-      h += '<div class="box warn"><b>Please check</b><ul>';
-      p.warnings.forEach(function (w) { h += '<li data-line="' + w.line + '">Line ' + w.line + ': ' + SD.mixed(w.msg) + '</li>'; });
-      h += '</ul></div>';
-    }
-    if (p.notices.length) {
-      h += '<div class="box info"><details><summary>' + p.notices.length + ' note' + (p.notices.length > 1 ? 's' : '') + ' on how lines were read</summary><ul>';
-      p.notices.forEach(function (w) { h += '<li data-line="' + w.line + '">Line ' + w.line + ': ' + SD.mixed(w.msg) + '</li>'; });
-      h += '</ul></details></div>';
-    }
-    $('report').innerHTML = h;
-  }
-  function selectLine(n) {
-    var ta = $('text'), lines = ta.value.split('\n'), start = 0;
-    for (var i = 0; i < n - 1 && i < lines.length; i++) start += lines[i].length + 1;
-    ta.focus(); ta.setSelectionRange(start, start + (lines[n - 1] || '').length);
-    var lh = parseFloat(getComputedStyle(ta).lineHeight) || 28;
-    ta.scrollTop = Math.max(0, (n - 4) * lh);
-  }
-  var pvTimer;
-  function onText() { updateHead(); lsSet($('text').value); clearTimeout(pvTimer); pvTimer = setTimeout(refreshPreview, 120); }
-  function refreshPreview() {
-    var txt = $('text').value;
-    if (!txt.trim()) { $('preview').innerHTML = '<p class="preview-empty">The formatted entry appears here as you paste or type.</p>'; $('report').innerHTML = ''; $('pv-note').textContent = ''; return; }
-    var p = SD.parseEntry(txt);
-    $('preview').innerHTML = SD.renderEntry(p, { admin: true });
-    $('pv-note').textContent = p.unparsed.length ? 'incomplete — see unrecognised lines' : '';
-    renderReport(p);
-  }
-  function loadIntoEditor(rec) {
-    cur = rec ? { id: rec.id, status: rec.status, version: rec.version, updated: rec.updated } : null;
-    savedText = rec ? rec.text : '';
-    $('text').value = savedText;
-    $('recover').hidden = true;
-    refreshPreview(); updateHead(); offerRecovery();
-  }
-  function guardUnsaved() {
-    if (!isDirty()) return Promise.resolve(true);
-    return confirmBox('Discard unsaved changes?', 'Your changes to this entry have not been saved. A safety copy stays in this browser, and you can restore it when you reopen the entry.', 'Discard changes', true);
-  }
-  function setBusy(b) { busy = b; document.querySelectorAll('.actions .btn, #btn-new, #btn-restore').forEach(function (x) { x.disabled = b; }); if (!b) updateHead(); }
-
-  async function nextId() {
-    var max = parseInt(privateState.lastId || '0', 10) || 0;
-    Object.keys(recs).forEach(function (k) { var m = /^R(\d+)$/.exec(k); if (m) max = Math.max(max, parseInt(m[1], 10)); });
-    var n = max + 1;
-    privateState.lastId = n;
-    await setDoc('private/state', privateState);
-    return 'R' + ('0000' + n).slice(-4);
-  }
-
-  async function saveEntry(text, status) {
-    var p = SD.parseEntry(text);
-    if (!text.trim()) throw new Error('The entry is empty.');
-    if (text.length > MAX_TEXT) throw new Error('This entry is too long (' + text.length + ' characters; limit ' + MAX_TEXT + ').');
-    if (status === 'published' && p.unparsed.length) throw new Error('Cannot publish: ' + p.unparsed.length + ' line(s) were not recognised. Correct them, or save as a draft.');
-    if (status === 'published' && !p.summary.length) throw new Error('Cannot publish an entry without root summary lines.');
-    var id = cur && cur.id, prev = null, now = nowIso();
-    if (id) {
-      prev = await getDoc('entries/' + id);
-      if (!prev) throw new Error('Entry ' + id + ' no longer exists (it may have been deleted in another window).');
-      if (prev.version !== cur.version) throw new Error('CONFLICT: this entry was changed in another window or device since you opened it. Copy your text, reopen the entry, and re-apply your changes.');
-    } else id = await nextId();
-    var rec = { id: id, status: status, text: text, created: prev ? prev.created : now, updated: now, version: (prev ? prev.version : 0) + 1 };
-    await setDoc('entries/' + id, rec);
-    await appendHistory(id, { ts: now, action: prev ? 'save' : 'create', status: status, version: rec.version, text: text });
-    var wasPub = prev && prev.status === 'published';
-    if (status === 'published') await setDoc('public/' + id, { id: id, up: now, p: SD.publicView(p) });
-    else if (wasPub) await delDoc('public/' + id);
-    recs[id] = rec;
-    return { rec: rec, publicChanged: status === 'published' || wasPub };
-  }
-
-  function save(status) {
-    var text = $('text').value;
-    if (!text.trim()) { toast('Nothing to save yet — paste an entry first.', true); return; }
-    status = STATUSES.indexOf(status) >= 0 ? status : (cur && cur.id ? cur.status : 'draft');
-    var p = SD.parseEntry(text);
-    if (status === 'published' && p.unparsed.length) { toast('Cannot publish yet: ' + p.unparsed.length + ' line(s) are not recognised. Save as a draft, or correct them first.', true); return; }
-    var ask = Promise.resolve(true);
-    if (status === 'published' && p.warnings.length) ask = confirmBox('Publish with flags?', 'The parser flagged ' + p.warnings.length + ' point(s) for you to check (listed under the text). Publish anyway?', 'Publish');
-    ask.then(async function (ok) {
-      if (!ok) return;
-      setBusy(true);
-      $('btn-save').innerHTML = '<span class="spin"></span> Saving';
-      var wasNew = !(cur && cur.id);
-      try {
-        var r = await saveEntry(text, status);
-        if (wasNew) ls('sd-unsaved-new', null);
-        cur = { id: r.rec.id, status: r.rec.status, version: r.rec.version, updated: r.rec.updated };
-        savedText = r.rec.text;
-        if ($('text').value === text) ls(lsKey(), null); else lsSet($('text').value);
-        rebuildItems(); renderList(); updateHead();
-        var msg = (wasNew ? 'Created ' : 'Saved ') + r.rec.id + ' — ' + (r.rec.status === 'published' ? 'published.' : r.rec.status === 'ready' ? 'marked ready (still private).' : 'private draft.');
-        if (r.publicChanged) await updatePublic(false, msg);
-        else toast(msg);
-      } catch (e) { toast(SD.esc(String(e.message || e).replace(/^Error:\s*/, '')), true, 14000); }
-      setBusy(false);
-    });
-  }
-
-  async function deleteEntry(id) {
-    var rec = await getDoc('entries/' + id);
-    if (!rec) throw new Error('Entry ' + id + ' not found.');
-    await appendHistory(id, { ts: nowIso(), action: 'deleted', status: rec.status, version: rec.version, text: rec.text });
-    await delDoc('entries/' + id);
-    if (rec.status === 'published') await delDoc('public/' + id);
-    delete recs[id];
-    return rec.status === 'published';
-  }
-
-  /* ---------- Keeping the public page current ---------- */
-  /** Make public/* match the published entries, then republish the page if its snapshot is stale. */
-  async function updatePublic(force, okMsg) {
-    publicStatus = 'updating'; refreshPublicStatus();
-    try {
-      var fresh = await loadAll('entries');
-      recs = {}; fresh.forEach(function (r) { recs[r.id] = r; });
-      var meta = cleanMeta((await getDoc('site/settings')) || SNAP.meta);
-      var published = fresh.filter(function (r) { return r.status === 'published'; });
-      var have = {}; (await loadAll('public')).forEach(function (d) { have[d.id] = d; });
-      var want = published.map(function (r) { return { id: r.id, up: r.updated, p: SD.publicView(SD.parseEntry(r.text)) }; });
-      var jobs = [];
-      want.forEach(function (w) {
-        var h = have[w.id];
-        if (!h || canon({ up: h.up, p: h.p }) !== canon({ up: w.up, p: w.p })) jobs.push(function () { return setDoc('public/' + w.id, w); });
-        delete have[w.id];
-      });
-      Object.keys(have).forEach(function (k) { jobs.push(function () { return delDoc('public/' + k); }); });
-      await pool(jobs, 8);
-      var snap = makeSnapshot(meta, want);
-      if (snap.sig === SNAP.sig && !force) {
-        publicStatus = 'current'; refreshPublicStatus();
-        if (okMsg) toast(okMsg + ' The public dictionary is up to date.');
-        return true;
-      }
-      if (!artifactNS) throw { code: 'not_granted', message: 'publishing is not available in this view' };
-      ss('sd-ui', { mode: mode, open: cur && cur.id, toast: (okMsg ? okMsg + ' ' : '') + 'The public dictionary now shows this change.' });
-      await artifactNS.publish(buildPage(snap));
-      return true;  // the shell reloads this view (and every reader's) to the new version
-    } catch (e) {
-      ss('sd-ui', undefined);
-      if (e && e.code === 'conflict') return true;       // a newer version is live; the view reloads to it
-      publicStatus = 'failed'; refreshPublicStatus();
-      var why = e && e.code === 'too_large' ? 'the published dictionary is now too large for one page — tell Claude.' : e && e.code === 'rate_limited' ? 'too many updates in a short time; it will retry when you next save or reload.' : (e && e.message) || String(e);
-      toast((okMsg ? SD.esc(okMsg) + '<br>' : '') + 'Your entry is saved, and signed-in readers see it. The public page itself was not refreshed: ' + SD.esc(why), true, 16000);
-      return false;
-    }
-  }
-
-  /* ---------- Backup, export, restore ---------- */
-  async function buildBackup() {
-    var entries = await loadAll('entries');
-    var hist = await loadHistory();
-    var settings = cleanMeta((await getDoc('site/settings')) || SNAP.meta);
-    var history = [];
-    Object.keys(hist).sort().forEach(function (id) {
-      hist[id].forEach(function (r) { history.push({ entry: id, ts: r.ts, action: r.action, status: r.status, version: r.version, source_text: r.text }); });
-    });
-    entries.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
-    return {
-      format: BACKUP_FORMAT, format_version: 2, app_version: APP_VERSION, exported: nowIso(),
-      note: 'Complete backup. source_text is each entry exactly as written; parsed is a convenience copy derived from it. history lists every saved revision, including deleted entries.',
-      settings: settings,
-      counts: { entries: entries.length, published: entries.filter(function (e) { return e.status === 'published'; }).length, revisions: history.length },
-      entries: entries.map(function (r) { return { id: r.id, status: r.status, created: r.created, updated: r.updated, version: r.version, source_text: r.text, parsed: SD.parseEntry(r.text) }; }),
-      history: history
-    };
-  }
-  function stamp() { return nowIso().replace(/[:T]/g, '-').slice(0, 16); }
-  function csv(rows) {
-    return '﻿' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
-  }
-  function csvEntries(b) {
-    var rows = [['id', 'status', 'arabic_root', 'arabic_gloss', 'hebrew_root', 'hebrew_gloss', 'syriac_root', 'syriac_gloss', 'certainty', 'commentary', 'sources', 'private_notes', 'created', 'updated', 'source_text']];
-    b.entries.forEach(function (e) {
-      var p = e.parsed, by = {};
-      p.summary.forEach(function (s) { by[s.lang] = s; });
-      function f(c, k) { var s = by[c]; return !s ? '' : k === 'root' ? (s.root || '[' + s.state + ']') : s.gloss; }
-      rows.push([e.id, e.status, f('ar', 'root'), f('ar', 'gloss'), f('he', 'root'), f('he', 'gloss'), f('syc', 'root'), f('syc', 'gloss'), p.certainty, p.commentary, p.sources, p.privateNotes, e.created, e.updated, e.source_text]);
-    });
-    return csv(rows);
-  }
-  function csvDerivs(b) {
-    var rows = [['entry_id', 'status', 'language', 'root', 'number', 'definition', 'forms', 'transliteration', 'example_translation', 'example_original', 'notes']];
-    b.entries.forEach(function (e) {
-      e.parsed.sections.forEach(function (sec) {
-        sec.derivs.forEach(function (d) {
-          rows.push([e.id, e.status, SD.LANG[sec.lang].name, sec.root, d.n, d.def, d.forms, d.translit,
-            d.examples.map(function (x) { return x.tr; }).join(' | '), d.examples.map(function (x) { return x.orig; }).join(' | '), d.notes.join(' | ')]);
-        });
-      });
-    });
-    return csv(rows);
-  }
-  async function saveFile(name, data) {
-    if (!downloads) throw new Error('Saving files is not available in this view.');
-    var r = await downloads.save({ filename: name, data: data });
-    return r && r.status ? r.status : 'saved';
-  }
-
-  function openExport() {
-    modal('<h3>Back up &amp; export</h3><p>Files are saved to your computer. You are asked to confirm each one.</p><div class="grid">' +
-      '<button class="btn primary" data-x="json" type="button">Complete backup (JSON) — everything: drafts, published entries, settings and every revision</button>' +
-      '<button class="btn" data-x="csv_entries" type="button">Entries spreadsheet (CSV) — one row per root family</button>' +
-      '<button class="btn" data-x="csv_derivs" type="button">Derivatives spreadsheet (CSV) — one row per word</button>' +
-      '<button class="btn" data-x="site" type="button">Stand-alone website (HTML) — published entries, for hosting anywhere</button></div>' +
-      '<p class="muted small">The JSON backup is the one to keep. It can be restored here with <b>Restore</b>, or read by any other software.</p>' +
-      '<div id="m-result" class="m-result"></div><div class="row"><button class="btn" id="m-close" type="button">Close</button></div>');
-    $('m-close').onclick = closeModal;
-    $('modal').querySelectorAll('[data-x]').forEach(function (b) {
-      b.onclick = async function () {
-        var kind = b.getAttribute('data-x'), res = $('m-result');
-        res.innerHTML = '<span class="spin"></span> Preparing…';
-        try {
-          var st;
-          if (kind === 'site') {
-            var meta = cleanMeta((await getDoc('site/settings')) || SNAP.meta);
-            var pubs = (await loadAll('entries')).filter(function (r) { return r.status === 'published'; })
-              .map(function (r) { return { id: r.id, up: r.updated, p: SD.publicView(SD.parseEntry(r.text)) }; });
-            st = await saveFile('semitic-dictionary-website.html', buildPage(makeSnapshot(meta, pubs)));
-          } else {
-            var bk = await buildBackup();
-            if (kind === 'json') {
-              st = await saveFile('semitic-dictionary-backup-' + stamp() + '.json', JSON.stringify(bk, null, 1));
-              if (st === 'saved') { privateState.lastBackup = nowIso(); await setDoc('private/state', privateState); paintBackupNote(); }
-            } else if (kind === 'csv_entries') st = await saveFile('semitic-dictionary-entries-' + stamp() + '.csv', csvEntries(bk));
-            else st = await saveFile('semitic-dictionary-derivatives-' + stamp() + '.csv', csvDerivs(bk));
-          }
-          res.textContent = st === 'saved' ? 'Saved to your computer.' : 'Not saved (cancelled).';
-        } catch (e) { res.textContent = 'Could not save: ' + ((e && e.message) || e); }
-      };
-    });
-  }
-
-  /** Accepts this app's backups and the earlier Google-Sheets export format. */
-  function normaliseBackup(obj) {
-    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.entries)) throw new Error('This file is not a dictionary backup (no entries list found).');
-    if (obj.format !== BACKUP_FORMAT && obj.format !== 'semitic-cognate-dictionary') throw new Error('This file is not a Semitic dictionary backup.');
-    var entries = obj.entries.map(function (e, i) {
-      var id = String(e.id || '');
-      if (!/^[A-Za-z0-9_.:@+-]{1,60}$/.test(id)) throw new Error('Entry ' + (i + 1) + ' has an invalid id.');
-      if (typeof e.source_text !== 'string') throw new Error('Entry ' + id + ' has no text.');
-      return { id: id, status: STATUSES.indexOf(e.status) >= 0 ? e.status : 'draft', text: e.source_text,
-               created: String(e.created || nowIso()), updated: String(e.updated || nowIso()), version: Number(e.version) || 1 };
-    });
-    var history = Array.isArray(obj.history) ? obj.history.map(function (h) {
-      return { entry: String(h.entry), ts: String(h.ts), action: String(h.action), status: String(h.status), version: Number(h.version) || 0, text: String(h.source_text == null ? '' : h.source_text) };
-    }) : [];
-    return { settings: cleanMeta(obj.settings ? { title: obj.settings.title || obj.settings.site_title, subtitle: obj.settings.subtitle != null ? obj.settings.subtitle : obj.settings.site_subtitle, about: obj.settings.about != null ? obj.settings.about : obj.settings.about_text, footer: obj.settings.footer || obj.settings.footer_text } : null),
-             entries: entries, history: history, exported: obj.exported || '' };
-  }
-
-  async function restoreBackup(b, progress) {
-    var total = b.entries.length * 2 + 4, done = 0;
-    function step(label) { done++; progress(Math.min(99, Math.round(done / total * 100)), label); }
-    var keep = {}; b.entries.forEach(function (e) { keep[e.id] = 1; });
-    var byEntry = {};
-    b.history.forEach(function (h) { (byEntry[h.entry] = byEntry[h.entry] || []).push({ ts: h.ts, action: h.action, status: h.status, version: h.version, text: h.text }); });
-    // 1. entries
-    await pool(b.entries.map(function (e) { return function () { return setDoc('entries/' + e.id, e); }; }), 8, function () { step('Writing entries'); });
-    var existing = await loadAll('entries');
-    await pool(existing.filter(function (x) { return !keep[x.id]; }).map(function (x) { return function () { return delDoc('entries/' + x.id); }; }), 8);
-    step('Removing entries not in the backup');
-    // 2. history
-    var oldHist = await loadAll('history');
-    await pool(oldHist.map(function (x) { return function () { return delDoc('history/' + x.id); }; }), 8);
-    await pool(Object.keys(byEntry).map(function (id) {
-      return async function () {
-        var revs = byEntry[id], archives = 0;
-        while (JSON.stringify(revs).length > HISTORY_SPLIT && revs.length > 1) {
-          var cut = Math.max(1, Math.floor(revs.length / 2)); archives++;
-          await setDoc('history/' + id + '~' + archives, { id: id + '~' + archives, of: id, part: archives, revs: revs.slice(0, cut) });
-          revs = revs.slice(cut);
-        }
-        await setDoc('history/' + id, { id: id, revs: revs, archives: archives });
-      };
-    }), 8, function () { step('Writing revision history'); });
-    // 3. settings and counters
-    await setDoc('site/settings', b.settings); step('Writing site details');
-    var max = parseInt(privateState.lastId || '0', 10) || 0;
-    b.entries.forEach(function (x) { var mm = /^R(\d+)$/.exec(x.id); if (mm) max = Math.max(max, parseInt(mm[1], 10)); });
-    privateState.lastId = max; privateState.lastRestore = nowIso();
-    await setDoc('private/state', privateState); step('Done');
-  }
-
-  /** Re-read the database and compare it with the backup, record by record. */
-  async function verifyAgainst(b) {
-    var now = await buildBackup(), problems = [];
-    var want = {}; b.entries.forEach(function (e) { want[e.id] = e; });
-    if (now.entries.length !== b.entries.length) problems.push('entry count ' + now.entries.length + ' ≠ ' + b.entries.length);
-    now.entries.forEach(function (e) {
-      var w = want[e.id];
-      if (!w) { problems.push(e.id + ' is not in the backup'); return; }
-      if (w.text !== e.source_text) problems.push(e.id + ' text differs');
-      if (w.status !== e.status) problems.push(e.id + ' status differs');
-    });
-    var key = function (h) { return [h.entry, h.ts, h.action, h.status, h.version, h.text == null ? h.source_text : h.text].join('\u0001'); };
-    var a = b.history.map(key).sort(), c = now.history.map(key).sort();
-    if (a.length !== c.length) problems.push('revision count ' + c.length + ' ≠ ' + a.length);
-    else for (var i = 0; i < a.length; i++) if (a[i] !== c[i]) { problems.push('a revision differs'); break; }
-    return { ok: !problems.length, problems: problems, entries: now.entries.length, revisions: now.history.length };
-  }
-
-  function openRestore() {
-    modal('<h3>Restore from a backup</h3><p>Choose a complete backup file (JSON) saved from this dictionary. You will see what it contains before anything changes.</p>' +
-      '<input type="file" id="m-file" accept=".json,application/json"><div id="m-result" class="m-result"></div>' +
-      '<div class="row"><button class="btn" id="m-close" type="button">Cancel</button></div>');
-    $('m-close').onclick = closeModal;
-    $('m-file').onchange = function () {
-      var f = this.files && this.files[0]; if (!f) return;
-      var fr = new FileReader();
-      fr.onload = function () {
-        var b;
-        try { b = normaliseBackup(JSON.parse(String(fr.result))); }
-        catch (e) { $('m-result').innerHTML = '<span class="errtext">' + SD.esc(e.message || 'This file could not be read.') + '</span>'; return; }
-        var pubN = b.entries.filter(function (e) { return e.status === 'published'; }).length;
-        modal('<h3>Restore this backup?</h3><p><b>' + b.entries.length + '</b> entries (' + pubN + ' published) and <b>' + b.history.length + '</b> saved revisions' + (b.exported ? ', exported ' + SD.esc(fmtTime(b.exported)) : '') + '.</p>' +
-          '<p>The dictionary will be replaced by this backup: entries not in it are removed, and the public dictionary is updated to match. If you are unsure, download a backup of the current state first.</p>' +
-          '<p>Type <b>RESTORE</b> to confirm.</p><input type="text" id="m-confirm" autocomplete="off"><div id="m-result" class="m-result"></div>' +
-          '<div class="row"><button class="btn" id="m-backup" type="button">Back up current state first</button><button class="btn" id="m-no" type="button">Cancel</button><button class="btn primary" id="m-yes" type="button" disabled>Restore</button></div>');
-        $('m-confirm').oninput = function () { $('m-yes').disabled = this.value.trim() !== 'RESTORE'; };
-        $('m-no').onclick = closeModal;
-        $('m-backup').onclick = async function () {
-          try { var st = await saveFile('semitic-dictionary-before-restore-' + stamp() + '.json', JSON.stringify(await buildBackup(), null, 1)); $('m-result').textContent = st === 'saved' ? 'Current state saved.' : 'Not saved.'; }
-          catch (e) { $('m-result').textContent = 'Could not save: ' + (e.message || e); }
-        };
-        $('m-yes').onclick = async function () {
-          var res = $('m-result');
-          ['m-yes', 'm-no', 'm-backup', 'm-confirm'].forEach(function (x) { $(x).disabled = true; });
-          try {
-            await restoreBackup(b, function (pct, label) { res.innerHTML = '<span class="spin"></span> ' + SD.esc(label) + ' — ' + pct + '%'; });
-            res.innerHTML = '<span class="spin"></span> Checking every record against the backup…';
-            var v = await verifyAgainst(b);
-            recs = {}; (await loadAll('entries')).forEach(function (r) { recs[r.id] = r; });
-            rebuildItems(); renderList(); loadIntoEditor(null);
-            if (!v.ok) { res.innerHTML = '<span class="errtext">Restored, but the check found differences: ' + SD.esc(v.problems.slice(0, 5).join('; ')) + '</span>'; $('m-no').disabled = false; $('m-no').textContent = 'Close'; return; }
-            closeModal();
-            await updatePublic(false, 'Restored and verified: ' + v.entries + ' entries and ' + v.revisions + ' revisions match the backup exactly.');
-          } catch (e) {
-            res.innerHTML = '<span class="errtext">Restore stopped: ' + SD.esc(e.message || String(e)) + '. Nothing was lost from the backup file; you can run Restore again.</span>';
-            $('m-no').disabled = false; $('m-no').textContent = 'Close';
-          }
-        };
-      };
-      fr.readAsText(f);
-    };
-  }
-
-  function openSettings() {
-    getDoc('site/settings').then(function (s) {
-      var m = cleanMeta(s || SNAP.meta);
-      modal('<h3>Site details</h3><p>Shown at the top of the public dictionary and on its About page.</p>' +
-        '<label class="fld">Title<input type="text" id="s-title"></label><label class="fld">Subtitle<input type="text" id="s-sub"></label>' +
-        '<label class="fld">About text (blank line = new paragraph)<textarea id="s-about" rows="5"></textarea></label><label class="fld">Footer<input type="text" id="s-foot"></label>' +
-        '<label class="fld">Home-page epigraph (shown under the title; leave blank for none)<textarea id="s-epi" rows="3"></textarea></label><label class="fld">Epigraph source<input type="text" id="s-episrc"></label>' +
-        '<label class="fld">First quotation on the About page (optional)<textarea id="s-epi2" rows="3"></textarea></label><label class="fld">Its source<input type="text" id="s-episrc2"></label>' +
-        '<label class="fld">Second quotation on the About page (optional)<textarea id="s-epi3" rows="3"></textarea></label><label class="fld">Its source<input type="text" id="s-episrc3"></label>' +
-        '<div id="m-result" class="m-result"></div><div class="row"><button class="btn" id="m-no" type="button">Cancel</button><button class="btn primary" id="m-yes" type="button">Save</button></div>');
-      $('s-title').value = m.title; $('s-sub').value = m.subtitle; $('s-about').value = m.about; $('s-foot').value = m.footer; $('s-epi').value = m.epigraph; $('s-episrc').value = m.epigraphSource; $('s-epi2').value = m.epigraph2; $('s-episrc2').value = m.epigraph2Source; $('s-epi3').value = m.epigraph3; $('s-episrc3').value = m.epigraph3Source;
-      $('m-no').onclick = closeModal;
-      $('m-yes').onclick = async function () {
-        $('m-yes').disabled = true;
-        try {
-          await setDoc('site/settings', cleanMeta({ title: $('s-title').value.trim() || DEFAULT_META.title, subtitle: $('s-sub').value.trim(), about: $('s-about').value.trim(), footer: $('s-foot').value.trim(), epigraph: $('s-epi').value.trim(), epigraphSource: $('s-episrc').value.trim(), epigraph2: $('s-epi2').value.trim(), epigraph2Source: $('s-episrc2').value.trim(), epigraph3: $('s-epi3').value.trim(), epigraph3Source: $('s-episrc3').value.trim() }));
-          closeModal(); await updatePublic(false, 'Site details saved.');
-        } catch (e) { $('m-result').textContent = e.message || String(e); $('m-yes').disabled = false; }
-      };
-    });
-  }
-
-  /* ---------- Editor start-up ---------- */
-  function wireEditor() {
-    $('list').addEventListener('click', function (e) { var li = e.target.closest('li[data-id]'); if (li) openEntry(li.getAttribute('data-id')); });
-    $('filter-q').addEventListener('input', renderList);
-    $('filter-status').addEventListener('change', renderList);
-    $('text').addEventListener('input', onText);
-    $('report').addEventListener('click', function (e) { var li = e.target.closest('li[data-line]'); if (li) selectLine(+li.getAttribute('data-line')); });
-    $('btn-new').addEventListener('click', function () { guardUnsaved().then(function (ok) { if (ok) { loadIntoEditor(null); renderList(); $('text').focus(); } }); });
-    $('btn-save').addEventListener('click', function () { save(); });
-    document.querySelectorAll('[data-status]').forEach(function (b) { b.addEventListener('click', function () { save(b.getAttribute('data-status')); }); });
-    $('btn-guide').addEventListener('click', function () { $('guide').classList.toggle('open'); });
-    $('btn-export').addEventListener('click', openExport);
-    $('btn-restore').addEventListener('click', function () { guardUnsaved().then(function (ok) { if (ok) openRestore(); }); });
-    $('btn-settings').addEventListener('click', openSettings);
-    $('btn-delete').addEventListener('click', function () {
-      if (!cur || !cur.id) return;
-      var id = cur.id;
-      modal('<h3>Delete entry ' + SD.esc(id) + '?</h3><p>This removes it from the dictionary and the public site. Its full text stays in the revision history and in your backups.</p><p>Type <b>DELETE</b> to confirm.</p><input type="text" id="m-confirm" autocomplete="off">' +
-        '<div class="row"><button class="btn" id="m-no" type="button">Cancel</button><button class="btn danger" id="m-yes" type="button" disabled>Delete</button></div>');
-      $('m-confirm').oninput = function () { $('m-yes').disabled = this.value.trim() !== 'DELETE'; };
-      $('m-no').onclick = closeModal;
-      $('m-yes').onclick = async function () {
-        closeModal(); setBusy(true);
-        try {
-          var wasPub = await deleteEntry(id);
-          ls(lsKey(), null); savedText = $('text').value; loadIntoEditor(null); rebuildItems(); renderList();
-          if (wasPub) await updatePublic(false, 'Deleted ' + id + '.'); else toast('Deleted ' + id + '. Its text remains in the revision history.');
-        } catch (e) { toast(SD.esc(e.message || String(e)), true); }
-        setBusy(false);
-      };
-    });
-    $('modal-back').addEventListener('click', function (e) { if (e.target === $('modal-back')) closeModal(); });
-    document.addEventListener('keydown', function (e) {
-      if (mode === 'editor' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!busy) save(); }
-      if (e.key === 'Escape') closeModal();
-    });
-    $('ownerbar').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) setMode(b.getAttribute('data-mode')); });
-    window.addEventListener('beforeunload', function (e) { if (mode === 'editor' && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-  }
-  function openEntry(id) {
-    if (busy || (cur && cur.id === id)) return;
-    guardUnsaved().then(function (ok) {
-      if (!ok) return;
-      var rec = recs[id];
-      if (rec) { loadIntoEditor(rec); renderList(); }
-    });
-  }
-
-  async function startEditor() {
-    $('ownerbar').hidden = false;
-    wireEditor();
-    var ui = ss('sd-ui');
-    setMode(ui && ui.mode ? ui.mode : (ls('sd-mode') || 'editor'));
-    loadIntoEditor(null);
-    refreshPublicStatus();
-    try {
-      privateState = (await getDoc('private/state')) || {};
-      (await loadAll('entries')).forEach(function (r) { recs[r.id] = r; });
-      rebuildItems(); renderList();
-      if (ui && ui.open && recs[ui.open]) loadIntoEditor(recs[ui.open]);
-      if (ui && ui.toast) toast(SD.esc(ui.toast));
-      await updatePublic(false, null);   // also heals a stale public page
-    } catch (e) {
-      $('list').innerHTML = '<li class="muted" style="cursor:default">Could not load entries: ' + SD.esc(e.message || String(e)) + '</li>';
-    }
-  }
+  var mode = 'public';
 
   /* ======================================================================
    * BOOT
    * ====================================================================== */
   var root = $('sd-root');
-  root.innerHTML = ownerBarMarkup() + publicMarkup() + editorMarkup() +
-    '<div class="modal-back" id="modal-back" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div><div class="toast" id="toast" role="status" hidden></div>';
+  root.innerHTML = publicMarkup();
   reindex();
   wirePublic();
   var hashId = (location.hash || '').replace(/^#/, '');
   if (hashId && pub.byId[hashId]) view = { name: 'entry', id: hashId, q: '', ref: '', from: '' };
   try { history.replaceState({ sd: view }, ''); } catch (e) { /* sandboxed */ }
   renderPublic();
-  initCaps();
 })();
 </script>
+<script id="sc-static">(function () { var q = new URLSearchParams(location.search).get("q"), box = document.getElementById("q"); if (q && box) { box.value = q; box.dispatchEvent(new Event("input", { bubbles: true })); } if (location.hash === "#about") { var a = document.getElementById("tab-about"); if (a) a.click(); } })();</script>
 </body></html>
