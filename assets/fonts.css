@@ -1,0 +1,8 @@
+/* The artifact's Google Fonts families, served from this site (SIL Open Font License; see fonts/OFL-*.txt). */
+@font-face{font-family:"EB Garamond";src:url(fonts/EBGaramond.woff) format("woff");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(fonts/EBGaramond-Italic.woff) format("woff");font-weight:400 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Amiri";src:url(fonts/Amiri-Regular.woff) format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Amiri";src:url(fonts/Amiri-Bold.woff) format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Amiri";src:url(fonts/Amiri-Italic.woff) format("woff");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Frank Ruhl Libre";src:url(fonts/FrankRuhlLibre.woff) format("woff");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Sans Syriac";src:url(fonts/NotoSansSyriac.woff) format("woff");font-weight:400 700;font-display:swap}

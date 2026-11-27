@@ -1,11 +1,9 @@
 # semiticcognates.org
 
-The public website of **Semitic Cognates**, a dictionary of related words in Arabic, Hebrew and Syriac.
+The public edition of **A Comparative Dictionary of Semitic Cognates** (Arabic · Hebrew · Syriac).
 
-This repository holds only the generated website: one page per entry under `e/`, browse pages, and the
-public dataset in `data/entries.json`. It is rebuilt automatically from the dictionary's published entries;
-please do not edit the files here by hand.
+`index.html` is the dictionary itself: the same application as the editorial edition, running in its
+public mode from the published entries embedded in the page. Entries are addressed as `#R0001`, etc.
+This repository is regenerated automatically from the published entries; please do not edit it by hand.
 
-Found an error? [Open an issue](https://github.com/BildungGaman/semiticcognates.org/issues) and give the entry number (for example R0001).
-
-Fonts: Gentium Book Plus, Amiri, Frank Ruhl Libre and Noto Sans Syriac, under the SIL Open Font License (see `assets/fonts/`).
+Fonts: EB Garamond, Amiri, Frank Ruhl Libre and Noto Sans Syriac, under the SIL Open Font License (`assets/fonts/`).
