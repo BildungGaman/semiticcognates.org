@@ -207,7 +207,9 @@ main { padding-top: 1.4rem; min-height: 40vh; }
 .sources-page td.n, .sources-page th.n { text-align: right; white-space: nowrap; padding-right: 0; }
 .sources-page .abbr { font-weight: 600; display: block; }
 .sources-page .how { display: block; font-size: .88rem; opacity: .75; }
-.sources-page ul { padding-left: 1.2rem; }
+.sources-page ul.bib { list-style: none; padding: 0; margin: 0 0 1.4rem; }
+.sources-page ul.bib li { padding-left: 2em; text-indent: -2em; margin: 0 0 .7rem; }
+.sources-page ul.bib .how { display: block; text-indent: 0; margin-top: .15rem; font-size: .92em; color: var(--ink-2); }
 .empty { color: var(--muted); font-style: italic; text-align: center; padding: 2.5rem 0; }
 footer { margin-top: 3.5rem; text-align: center; color: var(--muted); font-size: .85rem; }
 
