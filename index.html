@@ -204,6 +204,15 @@ main { padding-top: 1.4rem; min-height: 40vh; }
 .about p { margin: 0 0 1rem; }
 .about .epigraph { max-width: none; margin: 1.4rem 0 1.6rem; text-align: left; }
 .about .epigraph blockquote p { margin: 0; }
+.sources-page { max-width: 46rem; }
+.sources-page h2 { font-size: 1.15rem; margin: 1.8rem 0 .6rem; }
+.sources-page table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; }
+.sources-page th, .sources-page td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid rgba(127,127,127,.25); }
+.sources-page th { font-weight: 600; font-size: .9rem; }
+.sources-page td.n, .sources-page th.n { text-align: right; white-space: nowrap; padding-right: 0; }
+.sources-page .abbr { font-weight: 600; display: block; }
+.sources-page .how { display: block; font-size: .88rem; opacity: .75; }
+.sources-page ul { padding-left: 1.2rem; }
 .empty { color: var(--muted); font-style: italic; text-align: center; padding: 2.5rem 0; }
 footer { margin-top: 3.5rem; text-align: center; color: var(--muted); font-size: .85rem; }
 
@@ -350,7 +359,7 @@ textarea#text:focus { border-color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
 </style>
 <div id="sd-root"></div>
-<script type="application/json" id="sd-data">{"v":3,"build":"b64","manifest":"13c96cea0c774b275ff3ddde62a43e12ef922531c3813afe7c256c4de5160b9f"}</script>
+<script type="application/json" id="sd-data">{"v":3,"build":"b68","manifest":"112a4cabb184d27e5c3e61e66bd81605d6f710a1c36de8f2087a60f89a9f970a"}</script>
 <script id="sd-shared">var SD = (function SD_factory_() {
   'use strict';
 
@@ -1066,7 +1075,7 @@ textarea#text:focus { border-color: var(--ink-2); }
       '<span class="visually-hidden">Search the dictionary</span>' +
       '<input id="q" type="search" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search a root, a word, or an English meaning">' +
       '<button class="clear" id="clear" type="button" aria-label="Clear search">×</button></label>' +
-      '<nav class="tabs" aria-label="Sections"><a data-nav="home" id="tab-browse">Browse</a><a data-nav="about" id="tab-about">About</a><span class="count" id="count"></span></nav></div>' +
+      '<nav class="tabs" aria-label="Sections"><a data-nav="home" id="tab-browse">Browse</a><a data-nav="about" id="tab-about">About</a><a data-nav="sources" id="tab-sources">Sources</a><span class="count" id="count"></span></nav></div>' +
       '<main id="main" aria-live="polite"></main><footer id="footer"></footer></div>';
   }
 
@@ -1138,6 +1147,52 @@ textarea#text:focus { border-color: var(--ink-2); }
       '<p class="muted">' + pub.entries.length + ' published root families. Search ignores Arabic vowel marks, Hebrew niqqud and Syriac vowel points, so you may type with or without them.</p>' +
       (BUILD ? '<p class="muted" id="build-id">Edition ' + SD.esc(BUILD.build) + ' of ' + SD.esc(String(BUILD.built).slice(0, 10)) + ' (signature ' + SD.esc(BUILD.sig) + ')' + (SNAP.sig !== BASE.sig ? ', with changes not yet in the canonical archive' : '') + '.</p>' : '') + '</div>';
   }
+  // Sources view: every work the published entries cite, with the number of entries citing it (an entry counts once per work)
+  var SRCCFG = {"works": [{"a": "Lane", "c": "Edward William Lane, An Arabic-English Lexicon, 8 parts (London: Williams and Norgate, 1863–1893).", "k": "digital text (Perseus TEI transcription), cited by the printed page of the London edition", "r": "^(Lane\\b|E(dward)? ?W(illiam)?\\.? Lane)"}, {"a": "Klein", "c": "Ernest Klein, A Comprehensive Etymological Dictionary of the Hebrew Language for Readers of English (Jerusalem: Carta; Haifa: The University of Haifa, 1987).", "k": "print (page images)", "r": "^(Ernest )?Klein\\b"}, {"a": "HALOT", "c": "Ludwig Koehler and Walter Baumgartner, The Hebrew and Aramaic Lexicon of the Old Testament, rev. W. Baumgartner and J. J. Stamm, trans. and ed. under the supervision of M. E. J. Richardson, 5 vols. (Leiden: Brill, 1994–2000).", "k": "print (page images)", "r": "^(HALOT\\b|(Ludwig )?K(oe|ö)hler)"}, {"a": "BDB", "c": "Francis Brown, S. R. Driver and Charles A. Briggs, A Hebrew and English Lexicon of the Old Testament (Oxford: Clarendon Press, 1906; impression of 1939).", "k": "print (page images)", "r": "^(BDB\\b|Brown[–-]Driver[–-]Briggs|Francis Brown)"}, {"a": "SL", "c": "Michael Sokoloff, A Syriac Lexicon: A Translation from the Latin, Correction, Expansion, and Update of C. Brockelmann's Lexicon Syriacum (Winona Lake, Ind.: Eisenbrauns; Piscataway, N.J.: Gorgias Press, 2009).", "k": "print (page images of the eBook edition)", "r": "^(SL\\b|(Michael )?Sokoloff)"}, {"a": "CAL", "c": "The Comprehensive Aramaic Lexicon, Syriac lexical database, ed. Stephen A. Kaufman.", "k": "database file (syrword1.tsv), courtesy S. A. Kaufman", "r": "^(CAL\\b|(The )?Comprehensive Aramaic Lexicon)"}, {"a": "LA", "c": "Ibn Manẓūr, Lisān al-ʿArab (Beirut: Dār Ṣādir).", "k": "digital text, cited by volume and page of the Dār Ṣādir edition", "r": "^(LA\\b|Ibn Manẓūr|Lisān)"}, {"a": "TA", "c": "al-Zabīdī, Tāj al-ʿArūs min jawāhir al-Qāmūs (Kuwait edition).", "k": "digital text, cited by volume and page of the Kuwait edition", "r": "^(TA\\b|al-Zabīdī|Tāj)"}, {"a": "LS²", "c": "Carl Brockelmann, Lexicon Syriacum, 2nd ed. (Halle: Max Niemeyer, 1928).", "k": "print (page images)", "r": "^(LS²|(Carl )?Brockelmann)"}, {"a": "Wehr³", "c": "Hans Wehr, A Dictionary of Modern Written Arabic, ed. J Milton Cowan, 3rd ed. (Ithaca, N.Y.: Spoken Language Services, 1976).", "k": "print (page images)", "r": "^(Hans )?Wehr"}, {"a": "Ben-Yehuda", "c": "Eliezer Ben-Yehuda, Thesaurus totius hebraitatis et veteris et recentioris, 16 vols. (Jerusalem and Berlin, 1908–1959), continued after his death by M. Z. Segal and N. H. Tur-Sinai.", "k": "digital text (Project Ben-Yehuda edition); printed volume and page checked on the scan of the print where cited", "r": "^(Eliezer )?Ben-Yehuda"}, {"a": "Ges.HW¹⁰", "c": "Wilhelm Gesenius, Hebräisches und aramäisches Handwörterbuch über das Alte Testament, 10th ed., ed. F. Mühlau and W. Volck (Leipzig: F. C. W. Vogel, 1886).", "k": "print (page images)", "r": "^(Ges\\.HW|(Wilhelm )?Gesenius(?!'| Hebrew and Chaldee|[^;]*Tregelles))"}, {"a": "Ges.-Tregelles", "c": "Gesenius' Hebrew and Chaldee Lexicon to the Old Testament Scriptures, trans. Samuel Prideaux Tregelles (Grand Rapids, Mich.: Eerdmans, 1949).", "k": "print (page images)", "r": "^(Ges\\.-Tregelles|Gesenius(\\'| Hebrew and Chaldee|[^;]*Tregelles))"}, {"a": "Barth ES", "c": "J. Barth, Etymologische Studien zum semitischen insbesondere zum hebräischen Lexicon (Leipzig: J. C. Hinrichs, 1893).", "k": "print (page images)", "r": "^(J\\. )?Barth( ES\\b|,? Etymologische)"}, {"a": "Barth WU", "c": "J. Barth, Wurzeluntersuchungen zum hebräischen und aramäischen Lexicon (Leipzig: J. C. Hinrichs, 1902).", "k": "print (page images)", "r": "^(J\\. )?Barth( WU|,? Wurzel)"}, {"a": "Starling", "c": "A. Militarev and L. Kogan, Semitic etymological database (Tower of Babel / Starling).", "k": "copy of the database", "r": "^Starling"}, {"a": "Jeffery FVQ", "c": "Arthur Jeffery, The Foreign Vocabulary of the Qurʾān (Baroda: Oriental Institute, 1938).", "k": "print (page images)", "r": "^(Arthur )?Jeffery"}, {"a": "Schonberger AHL", "c": "David Schonberger, Arabic Hebrew Lexicon (New York: Booksphere, 2016).", "k": "print (page images)", "r": "^(David )?Schonberger"}, {"a": "Jastrow", "c": "Marcus Jastrow, A Dictionary of the Targumim, the Talmud Babli and Yerushalmi, and the Midrashic Literature (London: Luzac; New York: Putnam, 1903).", "k": "print (page images)", "r": "^(Marcus )?Jastrow"}, {"a": "CSD", "c": "J. Payne Smith (Mrs. Margoliouth), ed., A Compendious Syriac Dictionary Founded upon the Thesaurus Syriacus of R. Payne Smith (Oxford: Clarendon Press, 1903).", "k": "print (page images)", "r": "^(CSD\\b|(J\\. )?Payne Smith)"}, {"a": "Guillaume HAL", "c": "Alfred Guillaume, Hebrew and Arabic Lexicography: A Comparative Study (Leiden: Brill, 1965).", "k": "print (page images)", "r": "^(Alfred )?Guillaume"}, {"a": "SED I", "c": "Alexander Militarev and Leonid Kogan, Semitic Etymological Dictionary, vol. I: Anatomy of Man and Animals (Münster: Ugarit-Verlag, 2000).", "k": "print (page images)", "r": "^(SED\\b|(Alexander )?Militarev and (Leonid )?Kogan)"}, {"a": "Militarev 100", "c": "Alexander Militarev, \"A complete etymology-based hundred wordlist of Semitic updated\", Journal of Language Relationship 3–13 (2010–2015).", "k": "print (page images)", "r": "^(Militarev 100|(Alexander )?Militarev,? (A complete|\"A complete|“A complete|A Complete))"}, {"a": "Kogan GCS", "c": "Leonid Kogan, Genealogical Classification of Semitic: The Lexical Isoglosses (Berlin: De Gruyter, 2015).", "k": "print (page images)", "r": "^(Leonid )?Kogan"}, {"a": "Even-Shoshan", "c": "Avraham Even-Shoshan, Ha-Millon he-ḥadash, 7 vols. (Jerusalem: Kiryat Sepher, 1979).", "k": "print (page images)", "r": "^(Avraham )?Even-Shoshan"}, {"a": "Nöldeke NB", "c": "Theodor Nöldeke, Neue Beiträge zur semitischen Sprachwissenschaft (Strassburg: Trübner, 1910).", "k": "print (page images)", "r": "^(Theodor )?N(ö|oe)ldeke"}, {"a": "Maman CSP", "c": "Aharon Maman, Comparative Semitic Philology in the Middle Ages (Leiden: Brill, 2004).", "k": "print (page images)", "r": "^(Aharon )?Maman"}, {"a": "Fraenkel AF", "c": "Siegmund Fraenkel, Die aramäischen Fremdwörter im Arabischen (Leiden: Brill, 1886).", "k": "print (page images)", "r": "^(Siegmund )?Fraenkel"}, {"a": "Zammit CLS", "c": "Martin R. Zammit, A Comparative Lexical Study of Qurʾānic Arabic (Leiden: Brill, 2002).", "k": "print (page images)", "r": "^(Martin R\\. )?Zammit"}, {"a": "Lipiński Outline²", "c": "Edward Lipiński, Semitic Languages: Outline of a Comparative Grammar, 2nd ed. (Leuven: Peeters, 2001).", "k": "print (page images)", "r": "^(Edward )?Lipiński"}, {"a": "DRS", "c": "David Cohen, Dictionnaire des racines sémitiques ou attestées dans les langues sémitiques, fasc. 1–10 (Paris: Mouton; Leuven: Peeters, 1970–2012).", "k": "print (page images)", "r": "^(DRS\\b|(David )?Cohen)"}, {"a": "Dozy Suppl.", "c": "R. Dozy, Supplément aux dictionnaires arabes, 2 vols. (Leiden: Brill, 1881).", "k": "print (page images)", "r": "^(R\\. )?Dozy"}, {"a": "CDG", "c": "Wolf Leslau, Comparative Dictionary of Geʿez (Classical Ethiopic) (Wiesbaden: Harrassowitz, 1987).", "k": "print (page images)", "r": "^(CDG\\b|(Wolf )?Leslau)"}, {"a": "Kazimirski", "c": "A. de Biberstein Kazimirski, Dictionnaire arabe-français, 2 vols. (Paris: Maisonneuve, 1860).", "k": "print (page images)", "r": "^(Kazimirski|A\\. de Biberstein)"}], "primary": "^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|[12] Samuel|[12] Kings|[12] Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Song of Songs|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Peshitta|Mishnah|Tosefta|Babylonian Talmud|Jerusalem Talmud|Talmud|Midrash|Genesis Rabbah|Bereshit Rabbah|Numbers Rabbah|Lamentations Rabbah|Pirkei|Qur.?.?an|Qurʾān|Targum|Matthew|Mark|Luke|John|Acts|Romans|[12] Corinthians|Galatians|Ephesians|Philippians|Colossians|Hebrews|James|Revelation)", "skip": "^(pp?\\.|s\\.vv?\\.|cols?\\.|vol\\.|no\\.|nn?\\.|and |Addenda|Supplement|\\d|[^A-Za-zÀ-ž])", "second": "(as cited|cited by|not checked directly|quoted by|reported by)"};
+  function srcItems(line) {
+    var out = [], depth = 0, cur = '';
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (ch === '(' || ch === '[') depth++; else if ((ch === ')' || ch === ']') && depth > 0) depth--;
+      if (ch === ';' && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.trim().replace(/\.$/, ''); }).filter(Boolean);
+  }
+  function viewSources(main) {
+    var W = SRCCFG.works.map(function (w) { return { a: w.a, c: w.c, k: w.k, re: new RegExp(w.r), n: 0 }; });
+    var prim = new RegExp(SRCCFG.primary), skip = new RegExp(SRCCFG.skip), second = new RegExp(SRCCFG.second);
+    var nPrim = 0, sec = {}, oth = {};
+    pub.entries.forEach(function (e) {
+      var seen = {}, p = false, s2 = {}, o2 = {};
+      srcItems(String((e.p && e.p.sources) || '').replace(/^Sources:\s*/, '')).forEach(function (it) {
+        var head = it.split(',')[0].split(' (')[0].trim();
+        if (second.test(it) && !prim.test(it)) {
+          if (skip.test(it)) return;
+          for (var j = 0; j < W.length; j++) if (W[j].re.test(it)) { head = W[j].a; break; }
+          s2[head] = 1; return;
+        }
+        for (var i = 0; i < W.length; i++) if (W[i].re.test(it)) { seen[i] = 1; return; }
+        if (prim.test(it)) { p = true; return; }
+        if (!skip.test(it)) o2[head] = 1;
+      });
+      Object.keys(seen).forEach(function (i) { W[i].n++; });
+      if (p) nPrim++;
+      Object.keys(s2).forEach(function (h) { sec[h] = (sec[h] || 0) + 1; });
+      Object.keys(o2).forEach(function (h) { oth[h] = (oth[h] || 0) + 1; });
+    });
+    function list(o) { return Object.keys(o).sort(function (x, y) { return o[y] - o[x] || x.localeCompare(y); }).map(function (h) { return '<li>' + SD.mixed(h) + ' (' + o[h] + ')</li>'; }).join(''); }
+    var rows = W.filter(function (w) { return w.n; }).sort(function (x, y) { return y.n - x.n; }).map(function (w) {
+      return '<tr><td><span class="abbr">' + SD.esc(w.a) + '</span>' + SD.mixed(w.c) + '<span class="how">Consulted: ' + SD.esc(w.k) + '</span></td><td class="n">' + w.n.toLocaleString('en') + '</td></tr>';
+    }).join('');
+    main.innerHTML = '<div class="about sources-page"><h1>Sources</h1>' +
+      '<p>The works cited in the Sources of the ' + pub.entries.length.toLocaleString('en') + ' published entries, with the number of entries that cite each. An entry is counted once for a work, however many pages of it the entry cites. The abbreviation is the form used in the entries; “Consulted” says whether the work was read from page images of the printed edition or from a digital text.</p>' +
+      '<h2>Reference works</h2><table><thead><tr><th>Work</th><th class="n">Entries</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<h2>Primary texts</h2><p>The Hebrew Bible, the Peshitta, the Mishnah, Tosefta, Talmud and Midrash, and the Qurʾān, cited by book and verse: listed under Sources in ' + nPrim.toLocaleString('en') + ' entries. Many more entries quote a verse in the commentary.</p>' +
+      (Object.keys(sec).length ? '<h2>Works cited at second hand</h2><p>Cited as reported by another work rather than checked directly (including some works listed above, where a particular passage was not checked); the entry names the work that reports it. Number of entries in brackets.</p><ul>' + list(sec) + '</ul>' : '') +
+      (Object.keys(oth).length ? '<h2>Other works cited</h2><p>Cited in a single entry or a few; the entry gives the full reference. Number of entries in brackets.</p><ul>' + list(oth) + '</ul>' : '') +
+      '</div>';
+  }
   function scrollHit(main) {
     var hit = main.querySelector('.is-hit');
     if (hit && hit.scrollIntoView) setTimeout(function () { try { hit.scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ } }, 30);
@@ -1147,10 +1202,12 @@ textarea#text:focus { border-color: var(--ink-2); }
     paintMeta();
     $('tab-browse').setAttribute('aria-current', view.name === 'home' ? 'page' : 'false');
     $('tab-about').setAttribute('aria-current', view.name === 'about' ? 'page' : 'false');
+    $('tab-sources').setAttribute('aria-current', view.name === 'sources' ? 'page' : 'false');
     $('clear').style.visibility = $('q').value ? 'visible' : 'hidden';
     if (view.name === 'search' && view.q) viewSearch(main);
     else if (view.name === 'entry') viewEntry(main);
     else if (view.name === 'about') viewAbout(main);
+    else if (view.name === 'sources') viewSources(main);
     else viewHome(main);
   }
   function go(v, replace) {
@@ -1213,5 +1270,5 @@ textarea#text:focus { border-color: var(--ink-2); }
   }
 })();
 </script>
-<script id="sc-static">(function () { var q = new URLSearchParams(location.search).get("q"), box = document.getElementById("q"); if (q && box) { box.value = q; box.dispatchEvent(new Event("input", { bubbles: true })); } if (location.hash === "#about") { var a = document.getElementById("tab-about"); if (a) a.click(); } })();</script>
+<script id="sc-static">(function () { var q = new URLSearchParams(location.search).get("q"), box = document.getElementById("q"); if (q && box) { box.value = q; box.dispatchEvent(new Event("input", { bubbles: true })); } if (location.hash === "#about" || location.hash === "#sources") { var a = document.getElementById("tab-" + location.hash.slice(1)); if (a) a.click(); } })();</script>
 </body></html>

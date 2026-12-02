@@ -199,6 +199,15 @@ main { padding-top: 1.4rem; min-height: 40vh; }
 .about p { margin: 0 0 1rem; }
 .about .epigraph { max-width: none; margin: 1.4rem 0 1.6rem; text-align: left; }
 .about .epigraph blockquote p { margin: 0; }
+.sources-page { max-width: 46rem; }
+.sources-page h2 { font-size: 1.15rem; margin: 1.8rem 0 .6rem; }
+.sources-page table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; }
+.sources-page th, .sources-page td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid rgba(127,127,127,.25); }
+.sources-page th { font-weight: 600; font-size: .9rem; }
+.sources-page td.n, .sources-page th.n { text-align: right; white-space: nowrap; padding-right: 0; }
+.sources-page .abbr { font-weight: 600; display: block; }
+.sources-page .how { display: block; font-size: .88rem; opacity: .75; }
+.sources-page ul { padding-left: 1.2rem; }
 .empty { color: var(--muted); font-style: italic; text-align: center; padding: 2.5rem 0; }
 footer { margin-top: 3.5rem; text-align: center; color: var(--muted); font-size: .85rem; }
 
