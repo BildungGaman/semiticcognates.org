@@ -1093,7 +1093,7 @@ textarea#text:focus { border-color: var(--ink-2); }
     document.title = pub.meta.title;
     $('count').textContent = pub.entries.length + (pub.entries.length === 1 ? ' root family' : ' root families');
     $('footer').textContent = pub.meta.footer || '';
-    [['', pub.meta.epigraph, pub.meta.epigraphSource]].forEach(function (q) {
+    [['', pub.meta.epigraph, pub.meta.epigraphSource === 'Ibn Hazm' ? 'Ibn Ḥazm (994–1064), Andalusian polymath' : pub.meta.epigraphSource]].forEach(function (q) {
       var ep = String(q[1] || '').trim(), src = String(q[2] || '').trim();
       $('epigraph' + q[0] + '-text').innerHTML = ep ? ep.split(/\n\s*\n/).map(function (p) { return '<p>' + p.split('\n').map(SD.mixed).join('<br>') + '</p>'; }).join('') : '';
       $('epigraph' + q[0] + '-source').innerHTML = src ? '\u2014 ' + SD.mixed(src) : '';
