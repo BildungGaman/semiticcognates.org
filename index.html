@@ -151,7 +151,7 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 }
 .masthead h1 a { color: inherit; text-decoration: none; }
 .masthead .subtitle { margin: .45rem 0 0; color: var(--muted); font-variant-caps: all-small-caps; letter-spacing: .12em; font-size: 1.05rem; }
-.home-lede { text-align: center; margin: 0 0 1.4rem; }
+.home-lede { text-align: center; margin: 1.1rem 0 .2rem; }
 .home-lede p { margin: .15rem 0; }
 .home-lede p:first-child { font-size: 1.12rem; }
 .home-lede p + p { color: var(--muted); font-style: italic; }
@@ -1076,7 +1076,7 @@ textarea#text:focus { border-color: var(--ink-2); }
 
   function publicMarkup() {
     return '<div class="site" id="pub-view">' +
-      '<header class="masthead"><h1><a href="#" data-nav="home" id="site-title"></a></h1><p class="subtitle" id="site-subtitle"></p><span class="ornament" aria-hidden="true"></span>' +
+      '<header class="masthead"><h1><a href="#" data-nav="home" id="site-title"></a></h1><p class="subtitle" id="site-subtitle"></p><div class="home-lede"><p>An open-access lexicon of more than 2,000 cognate root families</p><p>A learning resource for students and a reference work for scholars</p></div><span class="ornament" aria-hidden="true"></span>' +
       '<figure class="epigraph" id="site-epigraph" hidden><blockquote id="epigraph-text"></blockquote><figcaption id="epigraph-source"></figcaption></figure></header>' +
       '<div class="searchbar" role="search"><label class="searchbox">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>' +
@@ -1111,7 +1111,7 @@ textarea#text:focus { border-color: var(--ink-2); }
       var ka = SD.sortKey(a.p, sortLang), kb = SD.sortKey(b.p, sortLang);
       return ka === kb ? 0 : ka === '￿' ? 1 : kb === '￿' ? -1 : ka.localeCompare(kb, coll[sortLang]);
     });
-    var h = '<div class="home-lede"><p>An open-access lexicon of more than 2,000 cognate root families</p><p>A learning resource for students and a reference work for scholars</p></div><div class="sortbar"><span>Order by root:</span>';
+    var h = '<div class="sortbar"><span>Order by root:</span>';
     SD.LANGS.forEach(function (l) { h += '<button type="button" data-sort="' + l.code + '" aria-pressed="' + (sortLang === l.code) + '">' + l.name + '</button>'; });
     h += '</div><ul class="results">';
     list.slice(0, browseLimit).forEach(function (e) { h += '<li class="result">' + entryLink(e.id) + SD.renderSummary(e.p) + '</a></li>'; });
