@@ -146,6 +146,10 @@ input[type=search]::-webkit-search-cancel-button, input[type=search]::-webkit-se
 }
 .masthead h1 a { color: inherit; text-decoration: none; }
 .masthead .subtitle { margin: .45rem 0 0; color: var(--muted); font-variant-caps: all-small-caps; letter-spacing: .12em; font-size: 1.05rem; }
+.home-lede { text-align: center; margin: 0 0 1.4rem; }
+.home-lede p { margin: .15rem 0; }
+.home-lede p:first-child { font-size: 1.12rem; }
+.home-lede p + p { color: var(--muted); font-style: italic; }
 .ornament { display: block; width: 5.5rem; height: 1px; margin: 1.15rem auto 0; background: var(--rule); position: relative; }
 .epigraph { max-width: 31rem; margin: 1.35rem auto 0; padding: 0; color: var(--ink-2); text-wrap: balance; }
 .epigraph blockquote { margin: 0; font-style: italic; font-size: 1.12rem; line-height: 1.5; }
