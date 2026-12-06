@@ -381,3 +381,5 @@ textarea#text:focus { border-color: var(--ink-2); }
 .tabs .count, .sortbar { color: var(--muted-2); }
 @media (max-width: 560px) { .masthead { padding-top: 1rem; } .home-lede { margin-top: .6rem; } .ornament { margin-top: .7rem; } .epigraph { margin-top: .8rem; } }
 .about .compiler h2 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
+.tabs a { white-space: nowrap; }
+@media (max-width: 560px) { .tabs { flex-wrap: wrap; gap: .35rem 1rem; } .tabs .count { white-space: nowrap; } }

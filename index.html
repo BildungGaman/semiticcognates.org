@@ -386,6 +386,8 @@ textarea#text:focus { border-color: var(--ink-2); }
 .tabs .count, .sortbar { color: var(--muted-2); }
 @media (max-width: 560px) { .masthead { padding-top: 1rem; } .home-lede { margin-top: .6rem; } .ornament { margin-top: .7rem; } .epigraph { margin-top: .8rem; } }
 .about .compiler h2 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
+.tabs a { white-space: nowrap; }
+@media (max-width: 560px) { .tabs { flex-wrap: wrap; gap: .35rem 1rem; } .tabs .count { white-space: nowrap; } }
 </style>
 <div id="sd-root"></div>
 <script type="application/json" id="sd-data">{"v":3,"build":"b69","manifest":"cb6e9259b4469569378737ef7265e3a6767d2f1260db860088a95fb0c1784812"}</script>
@@ -1112,7 +1114,7 @@ textarea#text:focus { border-color: var(--ink-2); }
       '<span class="visually-hidden">Search the dictionary</span>' +
       '<input id="q" type="search" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search a root, a word, or an English meaning">' +
       '<button class="clear" id="clear" type="button" aria-label="Clear search">×</button></label>' +
-      '<nav class="tabs" aria-label="Sections"><a data-nav="home" id="tab-browse">Browse</a><a data-nav="about" id="tab-about">About</a><a data-nav="sources" id="tab-sources">Sources</a><span class="count" id="count"></span></nav></div>' +
+      '<nav class="tabs" aria-label="Sections"><a data-nav="home" id="tab-browse">Browse</a><a data-nav="about" id="tab-about">About</a><a data-nav="sources" id="tab-sources">Sources</a><a data-nav="compiler" id="tab-compiler">About the Compiler</a><span class="count" id="count"></span></nav></div>' +
       '<main id="main" aria-live="polite"></main><footer id="footer"></footer></div>';
   }
 
@@ -1177,12 +1179,15 @@ textarea#text:focus { border-color: var(--ink-2); }
   }
   // About the Compiler (editor, 6 Dec 2026)
   var COMPILER_NOTE = "<section class=\"compiler\"><h2>About the Compiler<\/h2><p>In his landmark eighteenth-century dictionary of the English language, Samuel Johnson gives, under the entry for “lexicographer,” one of his most celebrated whimsical definitions: “a harmless drudge.”<\/p><p>For my part, I would not presume to call myself a lexicographer, but I will say that the drudgery involved was considerable until it was relieved by the intervention of an AI collaborator, Claude. The division of labor thereafter was decidedly lopsided. The editorial and philological judgments remained mine, but the credit for the heavy lifting—lifting that a human collaborator would have herniated himself doing—belongs overwhelmingly to Claude. It was he who mined the enormous corpus of linguistic usage I had amassed.<\/p><p>Having praised my unsleeping collaborator, I will now consign him to the underside of the bus. For all the work he did, Claude, let it be said, blundered his way through this project. His errors were many and egregious. I am still working to refine the dictionary of these impurities, and while most are gone, I suspect that some have escaped my notice. If you discover any imperfections, I would be obliged if you would <a href=\"mailto:editor@semiticcognates.org\">send me a line</a> pointing them out.<\/p><p>I have always agreed with the French political philosopher Bertrand de Jouvenel (son of the fourth French high commissioner of Syria and Lebanon) that “every subject in the whole world is more interesting than oneself.” And so, to observe convention but to spare myself tedium, I will end with a short autobiographical note.<\/p><p>My name is Scott Abramson, and I am a historian of the post-Ottoman Middle East, with special reference to its ethnic and religious minorities. I received my Ph.D. from the Department of Near Eastern Languages and Cultures at the University of California, Los Angeles (UCLA). I am now the program director of Pepperdine University’s Master of Middle East Policy Studies and a senior fellow at The Washington Institute for Near East Policy.<\/p><\/section>";
+  function viewCompiler(main) {
+    main.innerHTML = '<div class="about sources-page"><h1>About the Compiler</h1>' + COMPILER_NOTE.replace(/^<section class="compiler"><h2>[^<]*<\/h2>/, '').replace(/<\/section>$/, '') + '</div>';
+  }
   function viewAbout(main) {
     main.innerHTML = '<div class="about">' + String(pub.meta.about || '').split(/\n\s*\n/).map(function (p) { return '<p>' + SD.mixed(p) + '</p>'; }).join('') +
       [[pub.meta.epigraph2, pub.meta.epigraph2Source], [pub.meta.epigraph3, pub.meta.epigraph3Source]].map(function (q) {
         var ep = String(q[0] || '').trim(), src = String(q[1] || '').trim();
         return ep ? '<figure class="epigraph"><blockquote>' + ep.split(/\n\s*\n/).map(function (p) { return '<p>' + p.split('\n').map(SD.mixed).join('<br>') + '</p>'; }).join('') + '</blockquote>' + (src ? '<figcaption>\u2014 ' + SD.mixed(src) + '</figcaption>' : '') + '</figure>' : '';
-      }).join('') + COMPILER_NOTE +
+      }).join('') +
       '<p class="muted">' + pub.entries.length + ' published root families. Search ignores Arabic vowel marks, Hebrew niqqud and Syriac vowel points, so you may type with or without them.</p>' +
       (BUILD ? '<p class="muted" id="build-id">Edition ' + SD.esc(BUILD.build) + ' of ' + SD.esc(String(BUILD.built).slice(0, 10)) + ' (signature ' + SD.esc(BUILD.sig) + ')' + (SNAP.sig !== BASE.sig ? ', with changes not yet in the canonical archive' : '') + '.</p>' : '') + '</div>';
   }
@@ -1208,11 +1213,13 @@ textarea#text:focus { border-color: var(--ink-2); }
     $('tab-browse').setAttribute('aria-current', view.name === 'home' ? 'page' : 'false');
     $('tab-about').setAttribute('aria-current', view.name === 'about' ? 'page' : 'false');
     $('tab-sources').setAttribute('aria-current', view.name === 'sources' ? 'page' : 'false');
+    $('tab-compiler').setAttribute('aria-current', view.name === 'compiler' ? 'page' : 'false');
     $('clear').style.visibility = $('q').value ? 'visible' : 'hidden';
     if (view.name === 'search' && view.q) viewSearch(main);
     else if (view.name === 'entry') viewEntry(main);
     else if (view.name === 'about') viewAbout(main);
     else if (view.name === 'sources') viewSources(main);
+    else if (view.name === 'compiler') viewCompiler(main);
     else viewHome(main);
   }
   function go(v, replace) {
