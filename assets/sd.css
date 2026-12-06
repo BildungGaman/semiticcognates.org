@@ -201,6 +201,8 @@ main { padding-top: 1.4rem; min-height: 40vh; }
 .about .epigraph blockquote p { margin: 0; }
 .sources-page { max-width: 46rem; }
 .sources-page h2 { font-size: 1.15rem; margin: 1.8rem 0 .6rem; }
+.sources-page h3 { font-size: 1rem; font-style: italic; font-weight: 600; margin: 1.1rem 0 .5rem; }
+.sources-page ul.prim { margin: 0 0 .8rem; }
 .sources-page table { width: 100%; border-collapse: collapse; margin: 0 0 1rem; }
 .sources-page th, .sources-page td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid rgba(127,127,127,.25); }
 .sources-page th { font-weight: 600; font-size: .9rem; }
