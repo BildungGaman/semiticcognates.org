@@ -1247,7 +1247,7 @@ textarea#text:focus { border-color: var(--ink-2); }
   if (BOOT.entries || !BOOT.manifest) start();
   else {
     $('main').innerHTML = '<p class="empty">Loading the dictionary…</p>';
-    loadBuild().then(function () { diag('data', BUILD.build + ' ' + SNAP.entries.length + ' entries'); pub.meta = cleanMeta(SNAP.meta); pub.entries = SNAP.entries; start(); },
+    loadBuild().then(function () { diag('data', BUILD.build + ' ' + SNAP.entries.length + ' entries'); pub.meta = cleanMeta(SNAP.meta); pub.entries = SNAP.entries.map(displayOverride); start(); },
       function (e) { diag('data-error', e && e.message); DATA_FAILED = String((e && e.message) || e); $('main').innerHTML = '<p class="empty">The dictionary could not be loaded (' + SD.esc(DATA_FAILED) + '). Reload the page to try again.</p>'; });
   }
 })();
