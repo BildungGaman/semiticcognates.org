@@ -365,6 +365,26 @@ textarea#text:focus { border-color: var(--ink-2); }
 .m-result { font-size: .9rem; margin-top: .7rem; color: var(--ok); }
 .entry-tools b { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+/* Homepage refinements (editor, 6 Dec 2026): tighter masthead, darker secondary text, search icon, epigraph size. */
+:root { --muted-2: #6b6357; }
+@media (prefers-color-scheme: dark) { :root { --muted-2: #b8af9f; } }
+:root[data-theme="dark"] { --muted-2: #b8af9f; }
+:root[data-theme="light"] { --muted-2: #6b6357; }
+.masthead { padding: 1.9rem 0 .7rem; }
+.masthead .subtitle { margin-top: .3rem; color: var(--muted-2); }
+.home-lede { margin: .75rem 0 0; }
+.home-lede p + p { color: var(--muted-2); }
+.ornament { margin-top: .85rem; }
+.epigraph { margin-top: 1rem; }
+.epigraph blockquote { font-size: 1rem; line-height: 1.42; }
+.epigraph figcaption { margin-top: .4rem; color: var(--muted-2); }
+.searchbar { padding-top: .6rem; }
+.searchbox svg { color: var(--muted-2); }
+.searchbox input::placeholder { color: var(--muted-2); }
+.searchbox:focus-within svg { color: var(--accent); }
+.searchbox:focus-within { border-bottom-color: var(--accent); border-bottom-width: 2px; margin-bottom: -.5px; }
+.tabs .count, .sortbar { color: var(--muted-2); }
+@media (max-width: 560px) { .masthead { padding-top: 1rem; } .home-lede { margin-top: .6rem; } .ornament { margin-top: .7rem; } .epigraph { margin-top: .8rem; } }
 </style>
 <div id="sd-root"></div>
 <script type="application/json" id="sd-data">{"v":3,"build":"b69","manifest":"cb6e9259b4469569378737ef7265e3a6767d2f1260db860088a95fb0c1784812"}</script>
@@ -1099,7 +1119,7 @@ textarea#text:focus { border-color: var(--ink-2); }
     $('site-title').textContent = pub.meta.title;
     $('site-subtitle').textContent = pub.meta.subtitle;
     document.title = pub.meta.title;
-    $('count').textContent = pub.entries.length + (pub.entries.length === 1 ? ' root family' : ' root families');
+    $('count').textContent = pub.entries.length.toLocaleString('en-US') + (pub.entries.length === 1 ? ' root family' : ' root families');
     $('footer').textContent = pub.meta.footer || '';
     [['', pub.meta.epigraph, pub.meta.epigraphSource === 'Ibn Hazm' ? 'Ibn Ḥazm (994–1064), Andalusian polymath' : pub.meta.epigraphSource]].forEach(function (q) {
       var ep = String(q[1] || '').trim(), src = String(q[2] || '').trim();
