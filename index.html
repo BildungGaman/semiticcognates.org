@@ -1183,7 +1183,7 @@ textarea#text:focus { border-color: var(--ink-2); }
     main.innerHTML = '<div class="about sources-page"><h1>About the Compiler</h1>' + COMPILER_NOTE.replace(/^<section class="compiler"><h2>[^<]*<\/h2>/, '').replace(/<\/section>$/, '') + '</div>';
   }
   function viewAbout(main) {
-    main.innerHTML = '<div class="about">' + String(pub.meta.about || '').split(/\n\s*\n/).map(function (p) { return '<p>' + SD.mixed(p) + '</p>'; }).join('') +
+    main.innerHTML = '<div class="about">' + String(pub.meta.about || '').split(/\n\s*\n/).filter(function (p) { return !/^This dictionary groups historically cognate roots/.test(p.trim()); }).map(function (p) { return '<p>' + SD.mixed(p) + '</p>'; }).join('') +
       [[pub.meta.epigraph2, pub.meta.epigraph2Source], [pub.meta.epigraph3, pub.meta.epigraph3Source]].map(function (q) {
         var ep = String(q[0] || '').trim(), src = String(q[1] || '').trim();
         return ep ? '<figure class="epigraph"><blockquote>' + ep.split(/\n\s*\n/).map(function (p) { return '<p>' + p.split('\n').map(SD.mixed).join('<br>') + '</p>'; }).join('') + '</blockquote>' + (src ? '<figcaption>\u2014 ' + SD.mixed(src) + '</figcaption>' : '') + '</figure>' : '';
