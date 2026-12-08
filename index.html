@@ -388,12 +388,14 @@ textarea#text:focus { border-color: var(--ink-2); }
 .about .compiler h2 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
 .tabs a { white-space: nowrap; }
 @media (max-width: 560px) { .tabs { flex-wrap: wrap; gap: .35rem 1rem; } .tabs .count { white-space: nowrap; } }
-/* Languages panel (editor, 7 Dec): beside the epigraph on wide screens, below it on narrow ones; home view only */
-.masthead { position: relative; }
-.languages { margin: 1.1rem auto 0; color: var(--muted); font-size: .8rem; line-height: 1.3; text-align: center; }
-.languages h2 { margin: 0 0 .45rem; font-size: .72rem; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; }
-.languages p { margin: 0 0 .5rem; }
-@media (min-width: 1100px) { .languages { position: absolute; left: -6rem; bottom: .7rem; margin: 0; width: 12rem; text-align: left; } }
+/* Order-by-root bar with language varieties (editor, 7 Dec; replaces the Languages panel) */
+.sortbar { align-items: flex-start; gap: .6rem 2.4rem; padding: 1.1rem 1.4rem 1.2rem; background: var(--sheet); border-radius: 6px; margin: 0 0 1.4rem; }
+.sortbar > span { padding-top: .1rem; }
+.sortbar button { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; border-bottom: 0; padding: 0; text-align: left; font-variant-caps: normal; }
+.sortbar .lang { font-variant-caps: all-small-caps; letter-spacing: .2em; font-size: 1.15rem; color: var(--ink); border-bottom: 1px solid transparent; line-height: 1.2; }
+.sortbar button[aria-pressed="true"] .lang { color: var(--accent); border-bottom-color: var(--accent); }
+.sortbar .varieties { font-size: .82rem; letter-spacing: 0; color: var(--muted); }
+@media (max-width: 560px) { .sortbar { gap: .8rem 1.4rem; padding: .9rem 1rem 1rem; } .sortbar > span { flex-basis: 100%; } }
 </style>
 <div id="sd-root"></div>
 <script type="application/json" id="sd-data">{"v":3,"build":"b69","manifest":"cb6e9259b4469569378737ef7265e3a6767d2f1260db860088a95fb0c1784812"}</script>
@@ -1114,7 +1116,7 @@ textarea#text:focus { border-color: var(--ink-2); }
   function publicMarkup() {
     return '<div class="site" id="pub-view">' +
       '<header class="masthead"><h1><a href="#" data-nav="home" id="site-title"></a></h1><p class="subtitle" id="site-subtitle"></p><div class="home-lede"><p>An open-access lexicon of more than 2,000 cognate root families</p><p>A learning resource for students and a reference work for scholars</p></div><span class="ornament" aria-hidden="true"></span>' +
-      '<figure class="epigraph" id="site-epigraph" hidden><blockquote id="epigraph-text"></blockquote><figcaption id="epigraph-source"></figcaption></figure><aside class="languages" id="site-languages" aria-label="Languages" hidden><h2>Languages</h2><p>Classical and Modern<br>Standard Arabic</p><p>Biblical, Rabbinic, Medieval,<br>and Modern Hebrew</p><p>Classical Syriac</p></aside></header>' +
+      '<figure class="epigraph" id="site-epigraph" hidden><blockquote id="epigraph-text"></blockquote><figcaption id="epigraph-source"></figcaption></figure></header>' +
       '<div class="searchbar" role="search"><label class="searchbox">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>' +
       '<span class="visually-hidden">Search the dictionary</span>' +
@@ -1137,7 +1139,6 @@ textarea#text:focus { border-color: var(--ink-2); }
       $('epigraph' + q[0] + '-source').hidden = !src;
       $('site-epigraph' + q[0]).hidden = !ep || view.name !== 'home';
     });
-    $('site-languages').hidden = view.name !== 'home';
   }
   function entryLink(id, ref) {
     return '<a href="#' + SD.esc(id) + '" data-entry="' + SD.esc(id) + '"' + (ref ? ' data-ref="' + SD.esc(ref) + '"' : '') + '>';
@@ -1150,7 +1151,8 @@ textarea#text:focus { border-color: var(--ink-2); }
       return ka === kb ? 0 : ka === '￿' ? 1 : kb === '￿' ? -1 : ka.localeCompare(kb, coll[sortLang]);
     });
     var h = '<div class="sortbar"><span>Order by root:</span>';
-    SD.LANGS.forEach(function (l) { h += '<button type="button" data-sort="' + l.code + '" aria-pressed="' + (sortLang === l.code) + '">' + l.name + '</button>'; });
+    var VARIETIES = { ar: 'Classical · Modern Standard', he: 'Biblical · Rabbinic · Medieval · Modern', syc: 'Classical' };
+    SD.LANGS.forEach(function (l) { h += '<button type="button" data-sort="' + l.code + '" aria-pressed="' + (sortLang === l.code) + '"><span class="lang">' + l.name + '</span>' + (VARIETIES[l.code] ? '<span class="varieties">' + VARIETIES[l.code] + '</span>' : '') + '</button>'; });
     h += '</div><ul class="results">';
     list.slice(0, browseLimit).forEach(function (e) { h += '<li class="result">' + entryLink(e.id) + SD.renderSummary(e.p) + '</a></li>'; });
     h += '</ul>';

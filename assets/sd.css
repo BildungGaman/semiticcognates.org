@@ -383,9 +383,11 @@ textarea#text:focus { border-color: var(--ink-2); }
 .about .compiler h2 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
 .tabs a { white-space: nowrap; }
 @media (max-width: 560px) { .tabs { flex-wrap: wrap; gap: .35rem 1rem; } .tabs .count { white-space: nowrap; } }
-/* Languages panel (editor, 7 Dec): beside the epigraph on wide screens, below it on narrow ones; home view only */
-.masthead { position: relative; }
-.languages { margin: 1.1rem auto 0; color: var(--muted); font-size: .8rem; line-height: 1.3; text-align: center; }
-.languages h2 { margin: 0 0 .45rem; font-size: .72rem; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; }
-.languages p { margin: 0 0 .5rem; }
-@media (min-width: 1100px) { .languages { position: absolute; left: -6rem; bottom: .7rem; margin: 0; width: 12rem; text-align: left; } }
+/* Order-by-root bar with language varieties (editor, 7 Dec; replaces the Languages panel) */
+.sortbar { align-items: flex-start; gap: .6rem 2.4rem; padding: 1.1rem 1.4rem 1.2rem; background: var(--sheet); border-radius: 6px; margin: 0 0 1.4rem; }
+.sortbar > span { padding-top: .1rem; }
+.sortbar button { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; border-bottom: 0; padding: 0; text-align: left; font-variant-caps: normal; }
+.sortbar .lang { font-variant-caps: all-small-caps; letter-spacing: .2em; font-size: 1.15rem; color: var(--ink); border-bottom: 1px solid transparent; line-height: 1.2; }
+.sortbar button[aria-pressed="true"] .lang { color: var(--accent); border-bottom-color: var(--accent); }
+.sortbar .varieties { font-size: .82rem; letter-spacing: 0; color: var(--muted); }
+@media (max-width: 560px) { .sortbar { gap: .8rem 1.4rem; padding: .9rem 1rem 1rem; } .sortbar > span { flex-basis: 100%; } }
