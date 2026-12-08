@@ -383,3 +383,9 @@ textarea#text:focus { border-color: var(--ink-2); }
 .about .compiler h2 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
 .tabs a { white-space: nowrap; }
 @media (max-width: 560px) { .tabs { flex-wrap: wrap; gap: .35rem 1rem; } .tabs .count { white-space: nowrap; } }
+/* Languages panel (editor, 7 Dec): beside the epigraph on wide screens, below it on narrow ones; home view only */
+.masthead { position: relative; }
+.languages { margin: 1.1rem auto 0; color: var(--muted); font-size: .8rem; line-height: 1.3; text-align: center; }
+.languages h2 { margin: 0 0 .45rem; font-size: .72rem; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; }
+.languages p { margin: 0 0 .5rem; }
+@media (min-width: 1100px) { .languages { position: absolute; left: -6rem; bottom: .7rem; margin: 0; width: 12rem; text-align: left; } }
