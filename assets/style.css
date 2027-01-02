@@ -189,5 +189,8 @@ figcaption{font-size:.95rem;color:#5d564b;margin-top:8px}
 #rows.list>div{padding:.7rem 0 .75rem;border-bottom:1px solid var(--rule-2);font-size:1.05rem}
 #rows.list>div>span{display:block;line-height:1.75}#rows.list>div>span:empty{display:none}#rows.list>div>span.k{font-size:inherit;color:inherit}
 #rows.list a.w{display:inline;padding:0;border:0;min-height:0;background:none;color:inherit;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.22em}
-#rows.list a.w:hover,#rows.list a.w:focus-visible{text-decoration-color:currentColor}
+/* the whole block of an entry opens it (editor, 1 Jan 2027, 22:07) */
+#rows.list>div{position:relative}
+#rows.list a.w::after{content:"";position:absolute;inset:0}
+#rows.list>div:hover a.w,#rows.list a.w:focus-visible{text-decoration-color:currentColor}
 #results .hits{margin:0 0 .3rem}#results .hits bdi[lang=ar]{font-size:1.25em;line-height:1}
