@@ -1,0 +1,11 @@
+{
+ "edition": "2027-01-01",
+ "address": "https://semiticcognates.org/",
+ "entries": 2035,
+ "in_three_languages": 1520,
+ "families_without_an_entry": 47,
+ "same_as_another": {
+  "R1170": "R0379",
+  "R0799": "R0010"
+ }
+}
